@@ -89,4 +89,4 @@ Smurfy использует клиентский UI (WebView2 / аналоги) 
 
 Остальная часть отказа от ответственности — в лицензии ([GNU General Public License v3.0](LICENSE)): см. разделы вроде 15, 16 и 17, а также краткое резюме GitHub на странице лицензии.
 
-См. также: [DISCLAIMER.ru.md](DISCLAIMER.ru.md) · [README.ru.md](README.ru.md)
+См. также: [DISCLAIMER.ru.md](DISCLAIMER.ru.md) · [README на тайском](README.md)

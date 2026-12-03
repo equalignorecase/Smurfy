@@ -25,4 +25,4 @@ wails3 task build
 
 ไฟล์เซสชันอยู่ใน `%AppData%\V-Shift` ตามค่าเริ่มต้น ควรเก็บไฟล์เหล่านี้เป็นส่วนตัว Smurfy เป็นโปรเจกต์อิสระจาก Riot Games [นโยบายความเป็นส่วนตัว](PRIVACY.md) · [ข้อจำกัดความรับผิด](DISCLAIMER.md)
 
-พัฒนาต่อยอดจาก [V-Shift ของ Nanda070](https://github.com/Nanda070/V-Shift) ภายใต้สัญญาอนุญาต [GPL-3.0](LICENSE) · [README ภาษารัสเซีย](README.ru.md)
+พัฒนาต่อยอดจาก [V-Shift ของ Nanda070](https://github.com/Nanda070/V-Shift) ภายใต้สัญญาอนุญาต [GPL-3.0](LICENSE)

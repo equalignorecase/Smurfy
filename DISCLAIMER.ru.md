@@ -10,4 +10,4 @@
 
 Остальная часть отказа от ответственности — в лицензии ([GNU General Public License v3.0](LICENSE)) в этом репозитории: см. разделы вроде 15, 16 и 17, а также краткое резюме GitHub в начале страницы лицензии.
 
-См. также: [PRIVACY.ru.md](PRIVACY.ru.md) · [README.ru.md](README.ru.md)
+См. также: [PRIVACY.ru.md](PRIVACY.ru.md) · [README на тайском](README.md)
