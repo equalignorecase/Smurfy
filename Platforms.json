@@ -1,0 +1,40 @@
+{
+  "Platforms": {
+    "Riot Games": {
+      "Identifiers": ["r", "riot", "riotgames"],
+      "ExeLocationDefault": "C:\\Riot Games\\Riot Client\\RiotClientServices.exe",
+      "GetPathFromShortcutNamed": "VALORANT|League of Legends|Legends of Runeterra",
+      "ExesToEnd": [
+        "LeagueClient.exe",
+        "LeagueClientUx.exe",
+        "LeagueClientUxRender.exe",
+        "LoR.exe",
+        "VALORANT.exe",
+        "VALORANT-Win64-Shipping.exe",
+        "RiotClientServices.exe",
+        "RiotClientUx.exe",
+        "RiotClientUxRender.exe",
+        "RiotClientCrashHandler.exe"
+      ],
+      "PathListToClear": ["SAME_AS_LOGIN_FILES"],
+      "AllFilesRequired": false,
+      "LoginFiles": {
+        "%LocalAppData%\\Riot Games\\Riot Client\\Data\\Cookies\\": "Cookies",
+        "%LocalAppData%\\Riot Games\\Riot Client\\Data\\Sessions\\": "Sessions",
+        "%LocalAppData%\\Riot Games\\Riot Client\\Data\\RiotGamesPrivateSettings.yaml": "RiotGamesPrivateSettings.yaml",
+        "%LocalAppData%\\Riot Games\\Riot Client\\Config\\RiotClientSettings.yaml": "RiotClientSettings.yaml",
+        "%LocalAppData%\\Riot Games\\Riot Client\\TcNoAccSwitcher-ID.instance": "TcNoAccSwitcher-ID.instance"
+      },
+      "ExitBeforeSave": true,
+      "Extras": {
+        "ShortcutFolders": [],
+        "ShortcutIgnore": ["Riot Client"],
+        "ShortcutIncludeMainExe": false
+      },
+      "UniqueIdFile": "%LocalAppData%\\Riot Games\\Riot Client\\TcNoAccSwitcher-ID.instance",
+      "UniqueIdMethod": "CREATE_ID_FILE"
+    }
+  },
+  "Platform-WIP": {},
+  "Version": "5.0.2-riot"
+}

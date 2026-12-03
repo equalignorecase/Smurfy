@@ -1,0 +1,27 @@
+{
+	"fixed": {
+		"file_version": "5.0.2"
+	},
+	"info": {
+		"0000": {
+			"ProductVersion": "5.0.2",
+			"CompanyName": "Nanda070",
+			"FileDescription": "Smurfy",
+			"InternalName": "Smurfy",
+			"LegalCopyright": "Nanda070 \u00a9 2026",
+			"OriginalFilename": "Smurfy.exe",
+			"ProductName": "Smurfy",
+			"Comments": "A fast Riot Games account switcher for VALORANT, League of Legends, and more."
+		},
+		"0409": {
+			"ProductVersion": "5.0.2",
+			"CompanyName": "Nanda070",
+			"FileDescription": "Smurfy",
+			"InternalName": "Smurfy",
+			"LegalCopyright": "Nanda070 \u00a9 2026",
+			"OriginalFilename": "Smurfy.exe",
+			"ProductName": "Smurfy",
+			"Comments": "A fast Riot Games account switcher for VALORANT, League of Legends, and more."
+		}
+	}
+}

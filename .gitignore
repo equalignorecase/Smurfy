@@ -1,0 +1,83 @@
+# Dependencies / tooling caches
+.task/
+.codegraph/
+.gocache/
+.cache/
+.pnpm-store/
+.vite/
+.codex-cache/
+.codex-bin/
+.codex/
+.fallow/
+.fallowrc.json
+.codex-state-matrix-rerun.json
+
+# IDE / editor
+.idea/
+.vscode/
+.cursor/
+.claude/
+*.swp
+*.swo
+*~
+
+# OS junk
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# Go / Wails build outputs
+bin/
+dist/
+*.exe
+*.syso
+*.test
+*.out
+*.af
+*.af~lock~
+basic.test.exe
+TcNo-Acc-Switcher.exe
+
+# Frontend
+frontend/dist/
+frontend/node_modules/
+frontend/.vite/
+/frontend/bindings/
+
+# Platform packaging intermediates
+build/linux/appimage/build/
+build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
+build/windows/nsis/img/
+build/windows/nsis/*installer*.exe
+build/**/*.apk
+build/**/*.aab
+build/**/*.app
+build/**/*.ipa
+build/android/.gradle/
+
+# Installer / release artifacts (keep sources tracked)
+*.7z
+*.msi
+*.msix
+*.AppImage
+*.deb
+*.rpm
+SHA256SUMS
+*.sig
+*.sig2
+updater-key
+
+# Local docs / notes
+todo.txt
+/docs
+docs/RELEASING.md
+results.md
+CLAUDE.md
+internal/steamguard/DEPENDENCY_AUDIT.md
+
+# User / runtime data that must never be committed
+**/V-Shift.settings.json
+**/Platforms.custom.json
+**/LoginCache/
+**/Images/

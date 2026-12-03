@@ -1,0 +1,78 @@
+.actionbar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  width: 100%;
+  height: 3.75em;
+  min-height: 3.75em;
+  padding: 0.35em 0.75em;
+  overflow: visible;
+  background: var(--footer-bg);
+  color: var(--whiteSecondary);
+  border-top: 1px solid rgba(var(--accentInt), 0.12);
+
+  button {
+    height: 36px;
+    border-radius: var(--radius-md, 8px);
+  }
+
+  button:not(.btnicontext) {
+    padding: 6px 8px;
+  }
+}
+
+.actionbar__login {
+  padding: 0.35em 2.5em 0.35em 3.5em;
+}
+
+.actionbar__status {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  font-size: 0.92rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-left: 0.35rem;
+  color: var(--text-white-92);
+}
+
+.actionbar__actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.35rem;
+  overflow: visible;
+  position: relative;
+  z-index: 20;
+  justify-content: flex-end;
+}
+
+.actionbar[data-busy="true"] {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    background-size: 200% 100%;
+    animation: busyBar 1s linear infinite;
+  }
+}
+
+@keyframes busyBar {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

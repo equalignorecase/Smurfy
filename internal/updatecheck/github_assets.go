@@ -1,0 +1,44 @@
+package updatecheck
+
+import (
+	"strings"
+
+	"github.com/wailsapp/wails/v3/pkg/updater"
+	"github.com/wailsapp/wails/v3/pkg/updater/providers/github"
+)
+
+// Updater release asset basenames on GitHub, keyed by GOOS/GOARCH.
+// The Wails GitHub provider downloads this asset when a newer release tag is found.
+var updaterReleaseAssets = map[string]string{
+	"windows/amd64": "Smurfy.exe",
+}
+
+// GitHubAssetMatcher selects the GitHub release asset for the running platform.
+//
+// Order: explicit project map → Wails DefaultAssetMatcher (app-{os}-{arch}.*).
+// Prefer adding to updaterReleaseAssets over renaming user-facing downloads.
+func GitHubAssetMatcher(req updater.CheckRequest, assets []github.ReleaseAsset) int {
+	if idx := matchUpdaterAsset(req, assets); idx >= 0 {
+		return idx
+	}
+	return github.DefaultAssetMatcher(req, assets)
+}
+
+func matchUpdaterAsset(req updater.CheckRequest, assets []github.ReleaseAsset) int {
+	want, ok := updaterReleaseAssets[req.Platform+"/"+req.Arch]
+	if !ok {
+		return -1
+	}
+	wantLower := strings.ToLower(want)
+	for i, a := range assets {
+		if strings.EqualFold(a.Name, want) {
+			return i
+		}
+		// Guard against accidental partial matches (e.g. foo.exe vs foo.exe.sig).
+		name := strings.ToLower(a.Name)
+		if name == wantLower {
+			return i
+		}
+	}
+	return -1
+}

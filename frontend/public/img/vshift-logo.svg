@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="V-Shift">
+  <!-- Abstract V / shift chevron — crimson via currentColor in UI -->
+  <path
+    id="vshift-mark"
+    fill="currentColor"
+    fill-rule="evenodd"
+    d="M32 56L8 12h9.2L32 40.6 46.8 12H56L32 56zm0-22.5L25.4 22h4.1L32 27.2 34.5 22h4.1L32 33.5z"
+  />
+</svg>
