@@ -12,7 +12,6 @@
   import UpdateBar from './components/UpdateBar.svelte'
   import AppModal from './components/AppModal.svelte'
   import Toast from './components/Toast.svelte'
-  import StabilityPrompt from './components/StabilityPrompt.svelte'
   import FileDropOverlay from './components/FileDropOverlay.svelte'
   import UserDataMoveOverlay from './components/UserDataMoveOverlay.svelte'
   import AppLockOverlay from './components/AppLockOverlay.svelte'
@@ -21,17 +20,14 @@
   import BackgroundDropZones from './components/BackgroundDropZones.svelte'
   import ActionBar from './components/ActionBar.svelte'
   import { route, applyNavigateJSON, navigateBackLikeButton, navigateForward } from './stores/nav'
-  import { installPageStatsTracking } from "./lib/pageStatsTrack";
   import { loadPageModule, prefetchCommonPages } from "./lib/pageLoaders";
   import { actionBarStatus } from './stores/fileDrop'
   import { t } from "./stores/i18n";
-  import { NotifyLaunchUpdateCheck } from "../bindings/TcNo-Acc-Switcher/internal/platform/platformservice.js";
-  import * as PlatformService from "../bindings/TcNo-Acc-Switcher/internal/platform/platformservice.js";
+  import { NotifyLaunchUpdateCheck } from "../bindings/github.com/equalignorecase/Smurfy/internal/platform/platformservice.js";
+  import * as PlatformService from "../bindings/github.com/equalignorecase/Smurfy/internal/platform/platformservice.js";
   import { pushToast } from "./stores/toast";
   import { formatToastWithError } from "./lib/formatWailsError";
   import { registerSvgRenderBridge } from "./lib/svgRenderBridge";
-  import { runCrashReportPromptIfNeeded } from "./lib/crashReportPrompt";
-  import { runLegacyInstallPromptIfNeeded } from "./lib/legacyInstallPrompt";
   import { activeModal, openConfirm } from "./stores/modal";
   import { contextMenu } from "./stores/contextMenu";
   import {
@@ -39,7 +35,6 @@
     searchOverlayCtrl,
     searchOverlayPendingAppend,
   } from "./stores/searchOverlay";
-  import { focusSteamGamesSearch } from "./stores/steamGamesSearch";
   import {
     commandPaletteHotkey,
     eventMatchesCommandPaletteHotkey,
@@ -65,7 +60,6 @@
   import { createControllerInputController } from "./lib/controllerInput";
   import { controllerSupportEnabled, loadControllerSupportEnabled } from "./stores/controllerSupport";
   import { preventUnmodifiedBrowserContextMenu } from "./lib/actions/contextMenu";
-  import { installSteamGuardBridge } from "./lib/steamGuardBridge";
   import { escapeHtml } from "./lib/html";
 
   function resolveActiveBg(
@@ -239,12 +233,6 @@
         return;
       }
       e.preventDefault();
-      // The Steam games tab has no overlay to open, so the hotkey lands on its
-      // inline bar. The overlay it used to raise there listed nothing but games
-      // anyway, and never the commands the ">" prefix asks for.
-      if (focusSteamGamesSearch()) {
-        return;
-      }
       openSearchOverlay(">");
       return;
     }
@@ -267,9 +255,6 @@
       return;
     }
     e.preventDefault();
-    if (focusSteamGamesSearch(e.key)) {
-      return;
-    }
     openSearchOverlay(e.key);
   }
 
@@ -329,8 +314,6 @@
       appBgLoaded = true;
     });
 
-	    const offPageStats = installPageStatsTracking();
-	    const offSteamGuard = installSteamGuardBridge();
     const offSvgBridge = registerSvgRenderBridge();
     const offInputModality = installInputModalityTracking();
     let cleanupAnimationsClass = () => {};
@@ -348,11 +331,6 @@
       applyNavigateJSON(raw);
     });
     void NotifyLaunchUpdateCheck();
-    // Sequenced, not parallel: both open a modal and the store holds one at a time.
-    void runCrashReportPromptIfNeeded()
-      .catch(() => {})
-      .then(() => runLegacyInstallPromptIfNeeded())
-      .catch(() => {});
 
     const schedulePrefetch = (): void => {
       prefetchCommonPages();
@@ -443,8 +421,6 @@
       window.removeEventListener("keydown", onGlobalHistoryKeydownCapture, true);
       window.removeEventListener("mouseup", onGlobalHistoryMouseUpCapture, true);
       window.removeEventListener("contextmenu", preventUnmodifiedBrowserContextMenu, true);
-	      offPageStats();
-	      offSteamGuard();
       off?.();
       offNav?.();
       offUpdateFail?.();
@@ -515,8 +491,7 @@
     <SecurityProgressOverlay />
     <AppModal />
     <Toast />
-    <StabilityPrompt />
-  </div>
+    </div>
 </div>
 
 <style>

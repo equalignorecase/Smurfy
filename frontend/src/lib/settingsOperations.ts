@@ -7,8 +7,7 @@ import { formatToastWithError } from "./formatWailsError";
 import { parentDisplayPath } from "./fsPaths";
 import { checkForUpdatesManually } from "./checkForUpdates";
 import { FOLDER_PICKER_APPDATA, FOLDER_PICKER_PORTABLE, openAlertNoButton, openFolderPicker } from "../stores/modal";
-import * as PlatformService from "../../bindings/TcNo-Acc-Switcher/internal/platform/platformservice.js";
-import StatsReportModalBody from "../components/modals/StatsReportModalBody.svelte";
+import * as PlatformService from "../../bindings/github.com/equalignorecase/Smurfy/internal/platform/platformservice.js";
 
 export async function openUserDataFolder(): Promise<void> {
   try {
@@ -70,14 +69,5 @@ export async function onCheckForUpdates(loading: Writable<boolean>): Promise<voi
 }
 
 export async function openStatsModal(): Promise<void> {
-  try {
-    const report = await PlatformService.GetStatsReport();
-    void openAlertNoButton({
-      title: get(t)("Settings_ViewStats"),
-      bodyComponent: StatsReportModalBody,
-      bodyProps: { initialReport: report },
-    });
-  } catch (e) {
-    pushToast({ type: "error", message: formatToastWithError(get(t)("Toast_StatsReportFailed"), e), duration: 8000 });
-  }
+  // Stats collection removed.
 }

@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"TcNo-Acc-Switcher/internal/paths"
-	"TcNo-Acc-Switcher/internal/winutil"
+	"github.com/equalignorecase/Smurfy/internal/paths"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 )
 
 // Closing is offered per shortcut, so what a shortcut points at decides whether

@@ -9,8 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"TcNo-Acc-Switcher/internal/appclient"
-	"TcNo-Acc-Switcher/internal/stats"
+	"github.com/equalignorecase/Smurfy/internal/appclient"
 )
 
 type platformsFile struct {
@@ -223,9 +222,6 @@ func (p *PlatformService) UpdateSettings(req SettingsBatchUpdate) error {
 	}
 	if err := saveSettingsAtomic(exeDir, s); err != nil {
 		return err
-	}
-	if effects.statsEnabled != nil {
-		stats.SetStatsCollectionEnabled(*effects.statsEnabled)
 	}
 	if effects.offlineMode != nil {
 		appclient.SetOfflineMode(*effects.offlineMode)

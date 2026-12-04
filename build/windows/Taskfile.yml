@@ -130,17 +130,17 @@ tasks:
       ARG_FLAG: '{{if eq .ARCH "amd64"}}AMD64{{else}}ARM64{{end}}'
 
   create:portable:zip:
-    summary: Creates a portable zip (exe + empty V-Shift data folder)
+    summary: Creates a portable zip (exe + empty Smurfy data folder)
     deps:
       - task: build
     cmds:
-      - cmd: powershell -NoProfile -Command "if (Test-Path '{{.ROOT_DIR}}\dist\portable-stage') { Remove-Item -Recurse -Force '{{.ROOT_DIR}}\dist\portable-stage' }; New-Item -ItemType Directory -Force -Path '{{.ROOT_DIR}}\dist\portable-stage\V-Shift' | Out-Null; Set-Content -Path '{{.ROOT_DIR}}\dist\portable-stage\V-Shift\.keep' -Value ''; Copy-Item -Force '{{.ROOT_DIR}}\{{.BIN_DIR}}\{{.APP_NAME}}.exe' '{{.ROOT_DIR}}\dist\portable-stage\{{.APP_NAME}}.exe'; if (Test-Path '{{.ROOT_DIR}}\dist\Smurfy-Portable.zip') { Remove-Item -Force '{{.ROOT_DIR}}\dist\Smurfy-Portable.zip' }; Compress-Archive -Path '{{.ROOT_DIR}}\dist\portable-stage\*' -DestinationPath '{{.ROOT_DIR}}\dist\Smurfy-Portable.zip' -Force; Remove-Item -Recurse -Force '{{.ROOT_DIR}}\dist\portable-stage'; Write-Host 'Created {{.ROOT_DIR}}\dist\Smurfy-Portable.zip'"
+      - cmd: powershell -NoProfile -Command "if (Test-Path '{{.ROOT_DIR}}\dist\portable-stage') { Remove-Item -Recurse -Force '{{.ROOT_DIR}}\dist\portable-stage' }; New-Item -ItemType Directory -Force -Path '{{.ROOT_DIR}}\dist\portable-stage\Smurfy' | Out-Null; [System.IO.File]::WriteAllBytes('{{.ROOT_DIR}}\dist\portable-stage\Smurfy\.keep', [byte[]]@()); Copy-Item -Force '{{.ROOT_DIR}}\{{.BIN_DIR}}\{{.APP_NAME}}.exe' '{{.ROOT_DIR}}\dist\portable-stage\{{.APP_NAME}}.exe'; if (Test-Path '{{.ROOT_DIR}}\dist\Smurfy-Portable.zip') { Remove-Item -Force '{{.ROOT_DIR}}\dist\Smurfy-Portable.zip' }; Compress-Archive -Path '{{.ROOT_DIR}}\dist\portable-stage\*' -DestinationPath '{{.ROOT_DIR}}\dist\Smurfy-Portable.zip' -Force; Remove-Item -Recurse -Force '{{.ROOT_DIR}}\dist\portable-stage'; Write-Host 'Created {{.ROOT_DIR}}\dist\Smurfy-Portable.zip'"
         platforms: [windows]
       - cmd: |
           STAGE="{{.ROOT_DIR}}/dist/portable-stage"
           OUT="{{.ROOT_DIR}}/dist/Smurfy-Portable.zip"
           rm -rf "$STAGE"
-          mkdir -p "$STAGE/V-Shift"
+          mkdir -p "$STAGE/Smurfy"
           cp "{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}.exe" "$STAGE/{{.APP_NAME}}.exe"
           rm -f "$OUT"
           (cd "$STAGE" && zip -r "$OUT" .)

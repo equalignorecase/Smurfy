@@ -1,7 +1,7 @@
 package platform
 
 import (
-	"TcNo-Acc-Switcher/internal/crashlog"
+	"github.com/equalignorecase/Smurfy/internal/crashlog"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 )

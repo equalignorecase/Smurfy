@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"TcNo-Acc-Switcher/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/platform"
 
 	"github.com/syndtr/goleveldb/leveldb"
 )

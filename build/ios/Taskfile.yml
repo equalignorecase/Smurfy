@@ -4,7 +4,7 @@ includes:
   common: ../Taskfile.yml
 
 vars:
-  BUNDLE_ID: '{{.BUNDLE_ID | default "com.wails.app"}}'
+  BUNDLE_ID: '{{.BUNDLE_ID | default "com.equalignorecase.smurfy"}}'
   # SDK_PATH is computed lazily at task-level to avoid errors on non-macOS systems
   # Each task that needs it defines SDK_PATH in its own vars section
 
@@ -66,7 +66,7 @@ tasks:
   package:
     summary: Packages a production build of the application into a `.app` bundle
     deps:
-      - task: build
+      - task: compile:ios
         vars:
           PRODUCTION: "true"
     cmds:
@@ -133,7 +133,7 @@ tasks:
           -framework Foundation -framework UIKit -framework WebKit \
           -framework Security -framework CoreFoundation \
           -lresolv \
-          -o "{{.BIN_DIR}}/{{.APP_NAME | lower}}" \
+          -o "{{.BIN_DIR}}/{{.APP_NAME}}" \
           "$MAIN_M" "{{.BIN_DIR}}/{{.APP_NAME}}.a"
 
   generate:ios:bindings:
@@ -227,7 +227,7 @@ tasks:
     cmds:
       - rm -rf "{{.BIN_DIR}}/{{.APP_NAME}}.dev.app"
       - mkdir -p "{{.BIN_DIR}}/{{.APP_NAME}}.dev.app"
-      - cp "{{.BIN_DIR}}/{{.APP_NAME | lower}}" "{{.BIN_DIR}}/{{.APP_NAME}}.dev.app/{{.APP_NAME | lower}}"
+      - cp "{{.BIN_DIR}}/{{.APP_NAME}}" "{{.BIN_DIR}}/{{.APP_NAME}}.dev.app/{{.APP_NAME}}"
       - cp build/ios/Info.dev.plist "{{.BIN_DIR}}/{{.APP_NAME}}.dev.app/Info.plist"
       - |
         # Compile asset catalog and embed icons for dev bundle
@@ -254,10 +254,10 @@ tasks:
           fi
         fi
       - codesign --force --sign - "{{.BIN_DIR}}/{{.APP_NAME}}.dev.app"
-      - xcrun simctl terminate booted "com.wails.{{.APP_NAME | lower}}.dev" 2>/dev/null || true
-      - xcrun simctl uninstall booted "com.wails.{{.APP_NAME | lower}}.dev" 2>/dev/null || true
+      - xcrun simctl terminate booted "com.equalignorecase.smurfy.dev" 2>/dev/null || true
+      - xcrun simctl uninstall booted "com.equalignorecase.smurfy.dev" 2>/dev/null || true
       - xcrun simctl install booted "{{.BIN_DIR}}/{{.APP_NAME}}.dev.app"
-      - xcrun simctl launch booted "com.wails.{{.APP_NAME | lower}}.dev"
+      - xcrun simctl launch booted "com.equalignorecase.smurfy.dev"
 
   xcode:
     summary: Open the generated Xcode project for this app
@@ -281,7 +281,7 @@ tasks:
         xcrun simctl spawn booted log stream \
           --level debug \
           --style compact \
-          --predicate 'senderImagePath CONTAINS[c] ".dev.app/" OR subsystem == "com.wails.{{.APP_NAME | lower}}.dev" OR process == "{{.APP_NAME | lower}}"'
+          --predicate 'senderImagePath CONTAINS[c] ".dev.app/" OR subsystem == "com.equalignorecase.smurfy.dev" OR process == "{{.APP_NAME | lower}}"'
 
   logs:wide:
     summary: Wide log stream to help discover the exact process/bundle identifiers

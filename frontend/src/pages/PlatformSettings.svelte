@@ -6,22 +6,16 @@
   import { pushToast } from "../stores/toast";
   import GeneralSettingsBlock from "../components/GeneralSettingsBlock.svelte";
   import SettingsSearch from "../components/settings/SettingsSearch.svelte";
-  import PlatformSettingsSteamSection from "../components/settings/PlatformSettingsSteamSection.svelte";
   import PlatformSettingsGenericSection from "../components/settings/PlatformSettingsGenericSection.svelte";
   import PlatformSettingsToolsSection from "../components/settings/PlatformSettingsToolsSection.svelte";
   import { settingsFilter } from "../lib/settingsFilter";
-  import * as Wails from "../../bindings/TcNo-Acc-Switcher/internal/platform/platformservice.js";
-  import * as BasicService from "../../bindings/TcNo-Acc-Switcher/internal/basic/basicservice.js";
+  import * as Wails from "../../bindings/github.com/equalignorecase/Smurfy/internal/platform/platformservice.js";
+  import * as BasicService from "../../bindings/github.com/equalignorecase/Smurfy/internal/basic/basicservice.js";
   import * as Shortcuts from "wails-shortcuts-service";
-  import { SaveSteamSettings, GetSteamSettings, RefreshVACStatus, RefreshAllSteamImages } from "../../bindings/TcNo-Acc-Switcher/internal/steam/steamservice.js";
   import { requestPlatformAccountsRefresh } from "../stores/platformPage";
   import { controllerSpatialNavigation } from "../lib/actions/controllerSpatialNavigation";
-  import { PlatformSettings } from "../../bindings/TcNo-Acc-Switcher/internal/platform/models.js";
-  import { Settings } from "../../bindings/TcNo-Acc-Switcher/internal/steam/models.js";
+  import { PlatformSettings } from "../../bindings/github.com/equalignorecase/Smurfy/internal/platform/models.js";
   import {
-    ARG_SILENT,
-    ARG_VGUI,
-    hasLaunchArgFlag,
     sanitizeSettingsPayload,
     isClosingMethodForcedPayload,
   } from "../lib/platformSettingsShared";
@@ -35,9 +29,6 @@
     previousPage.set({ page: "platform", platformName: name });
   }
 
-  $: isSteam = name === "Steam";
-
-  let steamSettings: Settings | null = null;
   let genericPS: PlatformSettings | null = null;
   let installFolder = "";
   let loadError = "";
@@ -53,51 +44,17 @@
   let closingMethodUiLocked = false;
 
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
-  let steamSavePending = false;
   let genericSavePending = false;
 
   let query = "";
   let visibleGroups = -1;
-
-  $: silentOn =
-    isSteam && steamSettings
-      ? hasLaunchArgFlag(steamSettings.LaunchArguments ?? "", ARG_SILENT)
-      : false;
-  $: oldUiOn =
-    isSteam && steamSettings
-      ? hasLaunchArgFlag(steamSettings.LaunchArguments ?? "", ARG_VGUI)
-      : false;
-
-  function debouncedSaveSteam(): void {
-    if (!isSteam || !steamSettings) return;
-    steamSavePending = true;
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      void flushSteamSave();
-    }, 450);
-  }
-
-  async function flushSteamSave(): Promise<void> {
-    clearTimeout(saveTimer);
-    saveTimer = undefined;
-    if (!isSteam || !steamSettings || !steamSavePending) return;
-    steamSavePending = false;
-    try {
-      await SaveSteamSettings(steamSettings);
-      requestPlatformAccountsRefresh(name);
-    } catch {}
-  }
-
-  function bumpSteamSettings(): void {
-    steamSettings = steamSettings;
-  }
 
   function bumpGenericPlatformSettings(): void {
     genericPS = genericPS;
   }
 
   function debouncedSaveGeneric(): void {
-    if (isSteam || !genericPS) return;
+    if (!genericPS) return;
     genericSavePending = true;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
@@ -108,17 +65,12 @@
   async function flushGenericSave(): Promise<void> {
     clearTimeout(saveTimer);
     saveTimer = undefined;
-    if (isSteam || !genericPS || !genericSavePending) return;
+    if (!genericPS || !genericSavePending) return;
     genericSavePending = false;
     try {
       await Wails.SavePlatformSettings(name, genericPS);
       requestPlatformAccountsRefresh(name);
     } catch {}
-  }
-
-  function onSteamSave(): void {
-    bumpSteamSettings();
-    debouncedSaveSteam();
   }
 
   function onGenericSave(): void {
@@ -190,11 +142,7 @@
       loadError = "";
       try {
         await refreshInstallFolder();
-        if (isSteam) {
-          await loadSteamSettings();
-        } else {
-          await loadGenericPlatformSettings();
-        }
+        await loadGenericPlatformSettings();
         await refreshCachePathState();
         await refreshBackupPathState();
         await refreshDesktopShortcutState();
@@ -205,8 +153,7 @@
   });
 
   onDestroy(() => {
-    if (isSteam) void flushSteamSave();
-    else void flushGenericSave();
+    void flushGenericSave();
   });
 
   async function onPickFolder(): Promise<void> {
@@ -223,10 +170,6 @@
       if (picked) {
         await Wails.ConfirmPlatformExePath(name, picked);
         await refreshInstallFolder();
-        if (isSteam) {
-          const raw = await GetSteamSettings();
-          steamSettings = Settings.createFrom(sanitizeSettingsPayload(raw) as Partial<Settings>);
-        }
         pushToast({
           type: "success",
           title: "",
@@ -242,14 +185,6 @@
         duration: 8000,
       });
     }
-  }
-
-  async function loadSteamSettings(): Promise<void> {
-    const raw = await GetSteamSettings();
-    closingMethodUiLocked = isClosingMethodForcedPayload(raw);
-    steamSettings = Settings.createFrom(sanitizeSettingsPayload(raw) as Partial<Settings>);
-    if (steamSettings.AlwaysSwapOnShortcut === undefined) steamSettings.AlwaysSwapOnShortcut = true;
-    if (steamSettings.LaunchArguments === undefined) steamSettings.LaunchArguments = "";
   }
 
   async function loadGenericPlatformSettings(): Promise<void> {
@@ -304,8 +239,7 @@
     await runWithToast(async () => {
       await Wails.ResetPlatformSettings(name);
       await refreshInstallFolder();
-      if (isSteam) await loadSteamSettings();
-      else await loadGenericPlatformSettings();
+      await loadGenericPlatformSettings();
       await refreshDesktopShortcutState();
     }, $t("Toast_SettingsReset"));
   }
@@ -404,10 +338,6 @@
     }
   }
 
-  async function onRefreshVac(): Promise<void> {
-    await runWithToast(() => RefreshVACStatus(), $t("Toast_Steam_VacCleared"));
-  }
-
   async function onRefreshBasicProfileImages(): Promise<void> {
     await runWithToast(async () => {
       await BasicService.RefreshAllBasicProfileImages(name);
@@ -432,10 +362,6 @@
     }, $t("Done"));
   }
 
-  async function onRefreshImages(): Promise<void> {
-    await runWithToast(() => RefreshAllSteamImages(), $t("Toast_ImagesRefreshing"));
-  }
-
 </script>
 
 <div class="main-content settings-page" use:controllerSpatialNavigation>
@@ -452,18 +378,7 @@
 
     <h1 class="SettingsHeader">{$t("Settings_Header_Platform", { platformName: name })}</h1>
 
-    {#if isSteam && steamSettings}
-      <PlatformSettingsSteamSection
-        {name}
-        {steamSettings}
-        {hasDesktopShortcut}
-        {silentOn}
-        {oldUiOn}
-        {closingMethodUiLocked}
-        on:save={onSteamSave}
-        on:toggleDesktopShortcut={onToggleDesktopShortcut}
-      />
-    {:else if !isSteam && genericPS}
+    {#if genericPS}
       <PlatformSettingsGenericSection
         {name}
         {genericPS}
@@ -475,12 +390,8 @@
         on:refreshBasicProfileImages={onRefreshBasicProfileImages}
         on:clearBasicProfileImages={onClearBasicProfileImages}
       />
-    {/if}
-
-    {#if (isSteam && steamSettings) || (!isSteam && genericPS)}
       <PlatformSettingsToolsSection
         {name}
-        {isSteam}
         {installFolder}
         {hasCachePaths}
         {hasBackupFolders}
@@ -494,8 +405,6 @@
         on:backup={(e) => onBackup(e.detail.everything)}
         on:openBackupFolder={onOpenBackupFolder}
         on:restoreLatestBackup={onRestoreLatestBackup}
-        on:refreshVac={onRefreshVac}
-        on:refreshImages={onRefreshImages}
         on:refreshSavedBasicProfileImages={onRefreshSavedBasicProfileImages}
         on:openFolder={onOpenFolder}
       />

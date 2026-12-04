@@ -13,12 +13,12 @@ import (
 	"net"
 	"time"
 
-	"TcNo-Acc-Switcher/internal/crashlog"
+	"github.com/equalignorecase/Smurfy/internal/crashlog"
 
 	"github.com/Microsoft/go-winio"
 )
 
-// PipePath is the Windows named pipe used for forwarding argv to the running GUI.
+// PipePath stays compatible with prior releases for forwarding argv during upgrades.
 const PipePath = `\\.\pipe\TcNo-Acc-Switcher`
 
 // ArgsEnvelope is one line-delimited JSON message to the GUI process.

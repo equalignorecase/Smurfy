@@ -7,14 +7,12 @@ import (
 	"strings"
 	"sync"
 
-	"TcNo-Acc-Switcher/internal/basic"
-	"TcNo-Acc-Switcher/internal/crashlog"
-	"TcNo-Acc-Switcher/internal/paths"
-	"TcNo-Acc-Switcher/internal/platform"
-	"TcNo-Acc-Switcher/internal/security"
-	"TcNo-Acc-Switcher/internal/stats"
-	"TcNo-Acc-Switcher/internal/steam"
-	"TcNo-Acc-Switcher/internal/winutil"
+	"github.com/equalignorecase/Smurfy/internal/basic"
+	"github.com/equalignorecase/Smurfy/internal/crashlog"
+	"github.com/equalignorecase/Smurfy/internal/paths"
+	"github.com/equalignorecase/Smurfy/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/security"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
@@ -68,14 +66,6 @@ func (s *Service) emitUpdated(platformKey string) {
 	if err != nil {
 		list = nil
 	}
-	sc, hot := 0, 0
-	for _, x := range list {
-		sc++
-		if x.Pinned {
-			hot++
-		}
-	}
-	_ = stats.SyncPlatformCounts(platformKey, -1, sc, hot)
 	app.Event.Emit(UpdatedEvent, ListPayload{PlatformKey: platformKey, Shortcuts: list})
 }
 
@@ -122,31 +112,16 @@ func (s *Service) RunShortcut(platformKey, fileName string, admin bool, selected
 	}
 
 	needSwap := true
-	if strings.EqualFold(platformKey, "Steam") {
-		active, err := steam.CurrentLiveSteamID64()
-		if err != nil {
-			needSwap = true
-		} else {
-			needSwap = active == "" || !strings.EqualFold(strings.TrimSpace(active), selectedUniqueID)
-		}
+	active, err := basic.CurrentLiveUniqueID(basic.FlowDeps{PS: s.ps}, platformKey)
+	if err != nil {
+		needSwap = true
 	} else {
-		active, err := basic.CurrentLiveUniqueID(basic.FlowDeps{PS: s.ps}, platformKey)
-		if err != nil {
-			needSwap = true
-		} else {
-			needSwap = active == "" || !strings.EqualFold(strings.TrimSpace(active), selectedUniqueID)
-		}
+		needSwap = active == "" || !strings.EqualFold(strings.TrimSpace(active), selectedUniqueID)
 	}
 
 	if needSwap {
-		if strings.EqualFold(platformKey, "Steam") {
-			if err := steam.SwapToAccount(selectedUniqueID, -1, nil); err != nil {
-				return err
-			}
-		} else {
-			if err := basic.SwapTo(basic.FlowDeps{PS: s.ps}, platformKey, selectedUniqueID, nil); err != nil {
-				return err
-			}
+		if err := basic.SwapTo(basic.FlowDeps{PS: s.ps}, platformKey, selectedUniqueID, nil); err != nil {
+			return err
 		}
 	}
 	return RunShortcut(platformKey, fileName, admin)

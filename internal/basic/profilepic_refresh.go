@@ -7,11 +7,11 @@ import (
 	"sync"
 	"time"
 
-	"TcNo-Acc-Switcher/internal/appclient"
-	"TcNo-Acc-Switcher/internal/crashlog"
-	"TcNo-Acc-Switcher/internal/platform"
-	"TcNo-Acc-Switcher/internal/profileimage"
-	"TcNo-Acc-Switcher/internal/security"
+	"github.com/equalignorecase/Smurfy/internal/appclient"
+	"github.com/equalignorecase/Smurfy/internal/crashlog"
+	"github.com/equalignorecase/Smurfy/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/profileimage"
+	"github.com/equalignorecase/Smurfy/internal/security"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"golang.org/x/sync/semaphore"

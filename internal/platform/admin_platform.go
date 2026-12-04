@@ -4,7 +4,7 @@ import (
 	"errors"
 	"strings"
 
-	"TcNo-Acc-Switcher/internal/winutil"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 )
 
 // Must match steam.steamKillNames (admin pre-flight uses the same process list).

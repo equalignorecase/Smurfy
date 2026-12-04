@@ -86,7 +86,7 @@ function Write-UpdaterSignature {
     throw 'UPDATER_KEY is not set. Add the updater private key as a GitHub Actions secret.'
   }
 
-  $keyPath = Join-Path ([System.IO.Path]::GetTempPath()) 'tcno-updater-key'
+  $keyPath = Join-Path ([System.IO.Path]::GetTempPath()) 'smurfy-updater-key'
   # .sig2, not .sig: pre-4.0.7 clients choke on any release carrying a
   # .exe.sig asset (embedded-key parse bug); the new suffix lets them fall
   # back to digest verification. See internal/app/gui.go.
@@ -151,7 +151,7 @@ function New-InstallerPackage {
   }
 
   $archivePath = Join-Path $binDir 'Smurfy.7z'
-  $stageDir = Join-Path ([System.IO.Path]::GetTempPath()) 'vshift-installer-stage'
+  $stageDir = Join-Path ([System.IO.Path]::GetTempPath()) 'smurfy-installer-stage'
   Remove-Item -Recurse -Force $stageDir -ErrorAction SilentlyContinue
   New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
   Copy-Item -Force $exePath $stageDir

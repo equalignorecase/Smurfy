@@ -7,7 +7,7 @@ func HelpText() string {
 Swap (Riot):         +r:<uniqueId>
                      +riot:<uniqueId>
                      +riotgames:<uniqueId>
-                     tcno://r:<uniqueId>
+                     smurfy://r:<uniqueId>
 
 Extra argv for Riot Client after swap/launch from CLI or shortcuts:
                      +r:<id> --any-extra-flag
@@ -33,6 +33,6 @@ Other:               -h, --help    Show this help
                      --log-level=  Logging: debug, info, warn, error (app + Wails; default info)
                      -tray, --tray Start with the main window hidden (tray / background)
 
-Protocol:            tcno://...    Same commands as CLI (registered on Windows)
+Protocol:            smurfy://...    Same commands as CLI (registered on Windows)
 `
 }

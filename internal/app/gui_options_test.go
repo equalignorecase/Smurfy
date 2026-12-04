@@ -3,9 +3,9 @@ package app
 import (
 	"testing"
 
-	"TcNo-Acc-Switcher/internal/buildmode"
-	"TcNo-Acc-Switcher/internal/cli"
-	"TcNo-Acc-Switcher/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/buildmode"
+	"github.com/equalignorecase/Smurfy/internal/cli"
+	"github.com/equalignorecase/Smurfy/internal/platform"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 )

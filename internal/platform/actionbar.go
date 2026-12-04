@@ -3,7 +3,7 @@ package platform
 import (
 	"strings"
 
-	"TcNo-Acc-Switcher/internal/winutil"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 )

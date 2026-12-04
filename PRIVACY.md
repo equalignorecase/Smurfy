@@ -1,7 +1,5 @@
 # Privacy Policy
 
-[English](PRIVACY.md) · [Русский](PRIVACY.ru.md)
-
 This privacy policy applies to **Smurfy**.
 
 Please note: this project is licensed under the [GNU General Public License v3.0](LICENSE).
@@ -10,7 +8,7 @@ Please also note the [Disclaimer](DISCLAIMER.md) — also summarized at the end 
 
 This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
-This project works by moving files and registry keys that store user information for specific programs (in this fork, primarily Riot Client session data). It does not send those files, nor information from them, over the internet as part of a normal account switch. That data remains on your computer, usually within `%AppData%\V-Shift`, unless otherwise specified in settings.
+This project works by moving files and registry keys that store user information for specific programs (in this fork, primarily Riot Client session data). It does not send those files, nor information from them, over the internet as part of a normal account switch. That data remains on your computer, usually within `%AppData%\Smurfy`, unless otherwise specified in settings.
 
 However, the project may communicate over the internet in the following ways:
 

@@ -37,7 +37,6 @@ dist/
 *.af
 *.af~lock~
 basic.test.exe
-TcNo-Acc-Switcher.exe
 
 # Frontend
 frontend/dist/
@@ -55,6 +54,8 @@ build/**/*.aab
 build/**/*.app
 build/**/*.ipa
 build/android/.gradle/
+build/android/build/
+build/android/app/build/
 
 # Installer / release artifacts (keep sources tracked)
 *.7z
@@ -77,7 +78,9 @@ CLAUDE.md
 internal/steamguard/DEPENDENCY_AUDIT.md
 
 # User / runtime data that must never be committed
+**/Smurfy.settings.json
 **/V-Shift.settings.json
+**/TcNo-Acc-Switcher.settings.json
 **/Platforms.custom.json
 **/LoginCache/
 **/Images/

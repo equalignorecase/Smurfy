@@ -15,7 +15,7 @@ import (
 	"os"
 	"strings"
 
-	"TcNo-Acc-Switcher/internal/updatecheck"
+	"github.com/equalignorecase/Smurfy/internal/updatecheck"
 )
 
 func loadPublicKey(path string) (ed25519.PublicKey, error) {

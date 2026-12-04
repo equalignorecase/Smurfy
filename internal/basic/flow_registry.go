@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"TcNo-Acc-Switcher/internal/winutil"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 )
 
 type regDumpEntry struct {

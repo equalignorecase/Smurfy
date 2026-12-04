@@ -11,7 +11,6 @@ import (
 	"strings"
 	"time"
 
-	"TcNo-Acc-Switcher/internal/stats"
 )
 
 // persistPrunedTags writes back an ids file whose expired tags have just been
@@ -30,7 +29,6 @@ func persistPrunedTags(platformKey string, f idsFile) {
 			"platform", platformKey, "err", err)
 		return
 	}
-	_ = stats.SyncPlatformTagCounts(platformKey, len(f.Tags), countTaggedAccounts(f))
 }
 
 const maxTagNameLen = 64
@@ -246,17 +244,14 @@ func ForgetAccountTagAssignments(platformKey, uniqueID string) error {
 	if platformKey == "" || uniqueID == "" {
 		return nil
 	}
-	var tagCount, tagged int
 	if err := withIdsFile(platformKey, func(f *idsFile) (bool, error) {
 		delete(f.AccountTags, uniqueID)
 		delete(f.AccountTagExpiries, uniqueID)
 		pruneUnusedTagDefinitions(f)
-		tagCount, tagged = len(f.Tags), countTaggedAccounts(*f)
 		return true, nil
 	}); err != nil {
 		return err
 	}
-	_ = stats.SyncPlatformTagCounts(platformKey, tagCount, tagged)
 	return nil
 }
 
@@ -369,7 +364,6 @@ func SetManagedTag(platformKey, uniqueID, name string, on bool, expiresAt string
 		return err
 	}
 
-	var tagCount, tagged int
 	if err := withIdsFile(platformKey, func(f *idsFile) (bool, error) {
 		tagID := ""
 		for id, def := range f.Tags {
@@ -399,7 +393,6 @@ func SetManagedTag(platformKey, uniqueID, name string, on bool, expiresAt string
 			}
 			clearAccountTagExpiry(f, uniqueID, tagID)
 			pruneUnusedTagDefinitions(f)
-			tagCount, tagged = len(f.Tags), countTaggedAccounts(*f)
 			return true, nil
 		}
 
@@ -423,13 +416,9 @@ func SetManagedTag(platformKey, uniqueID, name string, on bool, expiresAt string
 			}
 			f.AccountTagExpiries[uniqueID][tagID] = normalizedExpiry
 		}
-		tagCount, tagged = len(f.Tags), countTaggedAccounts(*f)
 		return true, nil
 	}); err != nil {
 		return err
-	}
-	if tagCount > 0 || tagged > 0 {
-		_ = stats.SyncPlatformTagCounts(platformKey, tagCount, tagged)
 	}
 	return nil
 }

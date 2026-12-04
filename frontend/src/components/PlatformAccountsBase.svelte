@@ -31,8 +31,8 @@
   import { pushToast } from "../stores/toast";
   import { activeModal, openConfirm, openPrompt } from "../stores/modal";
   import { locale, t } from "../stores/i18n";
-  import * as BasicService from "../../bindings/TcNo-Acc-Switcher/internal/basic/basicservice.js";
-  import { GetPlatformExeIcon } from "../../bindings/TcNo-Acc-Switcher/internal/platform/platformservice.js";
+  import * as BasicService from "../../bindings/github.com/equalignorecase/Smurfy/internal/basic/basicservice.js";
+  import { GetPlatformExeIcon } from "../../bindings/github.com/equalignorecase/Smurfy/internal/platform/platformservice.js";
   import { formatToastWithError, formatWailsError } from "../lib/formatWailsError";
   import {
     preflightAdminForPlatform,
@@ -41,7 +41,6 @@
   import { contextMenu as ctxMenuAction } from "../lib/actions/contextMenu";
   import { buildFilterMenuItems } from "../lib/filterMenu";
   import { tooltip as tooltipAction } from "../lib/actions/tooltip";
-  import { resolveGameStatTooltip } from "../lib/accounts/gameStatTooltip";
   import type { MenuItemDef } from "../stores/contextMenu";
   import { offlineMode, offlineSafeImageSrc, withAssetCacheBust } from "../stores/offlineMode";
   import { formatLastLoginForLocale } from "../lib/formatLastLogin";
@@ -67,7 +66,6 @@
     runShortcutCommandPaletteAction,
   } from "./GameShortcutBar.svelte";
   import type { ShortcutReorderCommand } from "../lib/dragReorderShortcuts";
-  import "../styles/gamestats.scss";
   import "../styles/platformAccountsShared.scss";
 
   // ---- Extracted pure logic modules ----
@@ -95,12 +93,6 @@
     createLatestRequestGuard,
     registerWindowFocusAccountRefresh,
   } from "../lib/accounts/windowFocusRefresh";
-  import {
-    loadTagDefs,
-    refreshGameStatsMarkup,
-    refreshGameStatsSupport,
-    openGameStatsModal,
-  } from "../lib/accounts/gameStatsWorker";
   import {
     swapToLogin as swapToLoginFn,
     handlePlatformActionKind,
@@ -359,23 +351,18 @@
   async function loadTagDefsInternal(): Promise<void> {
     tagDefsLoading = true;
     try {
-      tagDefs = await loadTagDefs(name);
+      tagDefs = (await BasicService.ListTagDefinitions(name)) ?? [];
+    } catch {
+      tagDefs = [];
     } finally {
       tagDefsLoading = false;
     }
   }
 
-  async function refreshGameStatsMarkupInternal(acctIds: string[], mergePatch = false): Promise<void> {
-    // An empty id list resolves to {}, which would blank every row's stats.
-    if (acctIds.length === 0) return;
-    const next = await refreshGameStatsMarkup(name, acctIds);
-    gameStatsByAccount = mergePatch
-      ? mergeGameStatsByAccount(gameStatsByAccount, next)
-      : next;
-  }
+  async function refreshGameStatsMarkupInternal(_acctIds: string[], _mergePatch = false): Promise<void> {}
 
   async function refreshGameStatsSupportInternal(): Promise<void> {
-    hasGameStatsSupport = await refreshGameStatsSupport(name);
+    hasGameStatsSupport = false;
   }
 
 
@@ -681,8 +668,6 @@
     if (ids.length === 0) return;
     nonCriticalWorkStarted = true;
     void loadTagDefsInternal();
-    void refreshGameStatsMarkupInternal(ids);
-    void BasicService.StartGameStatsRefresh(name);
   }
 
   async function loadAccounts(): Promise<void> {
@@ -947,12 +932,7 @@
         loadAccounts,
         scheduleAccountsRefresh,
         loadTagDefs: loadTagDefsInternal,
-        openGameStatsModal: (rid: string) => openGameStatsModal(rid, adapter, name, accountById, () => {
-          // Enabling or disabling a game leaves the account list identical, so the
-          // reload alone would never refetch this row's stats.
-          void refreshGameStatsMarkupInternal([rid], true);
-          void loadAccounts();
-        }),
+        openGameStatsModal: () => {},
         onSelectedIdChanged: (id: string) => { selectedId = id; touchStatus(); },
       };
       const shared = buildSharedItems(acc, rowId, ctx);
@@ -1204,7 +1184,7 @@
                       <span class="acc_inline_gamestats_metrics">
                         {#each Object.values(gameStatsByAccount[rid]) as metrics}
                           {#each Object.values(metrics) as dto}
-                            {@const statTip = resolveGameStatTooltip(dto.tooltip, $t)}
+                            {@const statTip = dto.tooltip ?? ""}
                             <span
                               class="acc_inline_gamestats_metric"
                               use:tooltipAction={statTip ? { text: statTip, boundary: acclistEl } : undefined}

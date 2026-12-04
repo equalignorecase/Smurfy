@@ -7,25 +7,20 @@ import (
 	"log/slog"
 	"os"
 
-	"TcNo-Acc-Switcher/internal/actionlog"
-	"TcNo-Acc-Switcher/internal/app"
-	"TcNo-Acc-Switcher/internal/appclient"
-	"TcNo-Acc-Switcher/internal/basic"
-	"TcNo-Acc-Switcher/internal/cli"
-	"TcNo-Acc-Switcher/internal/controllerinput"
-	"TcNo-Acc-Switcher/internal/crashlog"
-	"TcNo-Acc-Switcher/internal/ipc"
-	"TcNo-Acc-Switcher/internal/legacyinstall"
-	"TcNo-Acc-Switcher/internal/logredact"
-	"TcNo-Acc-Switcher/internal/platform"
-	"TcNo-Acc-Switcher/internal/security"
-	"TcNo-Acc-Switcher/internal/shortcuts"
-	"TcNo-Acc-Switcher/internal/stability"
-	"TcNo-Acc-Switcher/internal/stats"
-	"TcNo-Acc-Switcher/internal/steam"
-	"TcNo-Acc-Switcher/internal/steamguard"
-	"TcNo-Acc-Switcher/internal/tray"
-	"TcNo-Acc-Switcher/internal/winutil"
+	"github.com/equalignorecase/Smurfy/internal/actionlog"
+	"github.com/equalignorecase/Smurfy/internal/app"
+	"github.com/equalignorecase/Smurfy/internal/appclient"
+	"github.com/equalignorecase/Smurfy/internal/basic"
+	"github.com/equalignorecase/Smurfy/internal/cli"
+	"github.com/equalignorecase/Smurfy/internal/controllerinput"
+	"github.com/equalignorecase/Smurfy/internal/crashlog"
+	"github.com/equalignorecase/Smurfy/internal/ipc"
+	"github.com/equalignorecase/Smurfy/internal/logredact"
+	"github.com/equalignorecase/Smurfy/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/security"
+	"github.com/equalignorecase/Smurfy/internal/shortcuts"
+	"github.com/equalignorecase/Smurfy/internal/tray"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
@@ -42,12 +37,8 @@ var updaterPublicKey []byte
 var (
 	platformSvc   = &platform.PlatformService{}
 	basicSvc      = basic.NewBasicService(platformSvc)
-	steamSvc      = steam.NewSteamService()
-	steamGuardSvc = steamguard.NewService()
 	controllerSvc = controllerinput.NewService()
-	securitySvc = security.NewService()
-
-	crashSubmitted bool
+	securitySvc   = security.NewService()
 )
 
 func init() {
@@ -56,11 +47,8 @@ func init() {
 	application.RegisterEvent[string]("navigate")
 
 	application.RegisterEvent[app.ToastPayload]("toast")
-	application.RegisterEvent[stability.StabilityPromptPayload]("stability-prompt")
 	application.RegisterEvent[string](controllerinput.EventName)
-	application.RegisterEvent[steam.AccountPatch](steam.AccountUpdatedEvent)
 	application.RegisterEvent[basic.AccountImagePatch](basic.AccountImageUpdatedEvent)
-	application.RegisterEvent[basic.GameStatsUpdatedPatch](basic.GameStatsUpdatedEvent)
 	application.RegisterEvent[string](platform.ActionBarStatusEvent)
 	application.RegisterEvent[shortcuts.ListPayload](shortcuts.UpdatedEvent)
 	application.RegisterEvent[shortcuts.FilesDroppedPayload](shortcuts.FilesDroppedEvent)
@@ -70,26 +58,16 @@ func init() {
 	application.RegisterEvent[platform.PlatformsJSONUpdatePayload](platform.PlatformsJSONUpdatedEvent)
 	application.RegisterEvent[platform.UserDataMoveProgressPayload](platform.UserDataMoveProgressEvent)
 
-	// Steam Guard enrollment adds accounts to the Steam account store from a
-	// package that holds no SteamService; this is how it asks for their avatars.
-	steam.RegisterProfileRefreshTrigger(steamSvc.StartSteamProfileRefresh)
-	// An account restored from a Steam Guard vault is known only by SteamID64
-	// until the vault is asked for its login name.
-	steamguard.RegisterAccountNameResolver(steamGuardSvc)
-
-	platform.SetSteamLaunchHooks(steam.SaveFolderFromConfirmedExe, steam.ResolveSteamExePath)
-	platform.SetSteamReset(steam.ResetToDefaults)
 	platform.SetControllerSupportChangedHook(controllerSvc.SetEnabled)
-	platform.SetPlatformLaunchers(func() error { return steam.LaunchSteamOnly(nil) }, func(platformKey string) error {
+	platform.SetPlatformLaunchers(nil, func(platformKey string) error {
 		return basic.LaunchBasic(basic.FlowDeps{PS: platformSvc}, platformKey, nil)
 	})
-	platform.SetPlatformLaunchAs(func(forceAdmin bool) error { return steam.LaunchSteamOnlyAs(forceAdmin, nil) }, func(platformKey string, forceAdmin bool) error {
+	platform.SetPlatformLaunchAs(nil, func(platformKey string, forceAdmin bool) error {
 		return basic.LaunchBasicAs(basic.FlowDeps{PS: platformSvc}, platformKey, forceAdmin, nil)
 	})
 	security.SetStatusChangedHook(func() {
 		if !security.AppLocked() {
 			basic.SyncAllTrayKnownAccounts()
-			steam.SyncTrayKnownAccounts()
 		}
 		tray.RefreshMenuIfSet()
 	})
@@ -101,6 +79,27 @@ func main() {
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "exe dir:", err)
 		os.Exit(1)
+	}
+	argv := os.Args[1:]
+	if err := cli.RejectRetiredSteamShortcuts(argv); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
+	}
+	if !cli.MayRunWithoutSingleton(argv) {
+		release, running, err := winutil.TryAcquireSingleton()
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "singleton:", err)
+			os.Exit(1)
+		}
+		if running {
+			if err := ipc.ForwardArgs(argv); err != nil {
+				fmt.Fprintln(os.Stderr, "another instance is running; IPC forward failed:", err)
+				os.Exit(1)
+			}
+			return
+		}
+		defer release()
+		winutil.RegisterSingletonReleaser(release)
 	}
 	if err := platform.InitDataPaths(exeDir); err != nil {
 		fmt.Fprintln(os.Stderr, "init data paths:", err)
@@ -115,7 +114,7 @@ func main() {
 		idxPtr = nil
 	}
 
-	parsed, err := cli.Parse(os.Args[1:], idxPtr)
+	parsed, err := cli.Parse(argv, idxPtr)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(2)
@@ -127,11 +126,6 @@ func main() {
 
 	startupSettings, _ := loadStartupSettings()
 	syncOfflineModeFromSettings(startupSettings)
-	stats.SetStatsCollectionEnabled(startupSettings.StatsEnabled)
-
-	if crashlog.HasPending() && !startupSettings.OfflineMode && startupSettings.CrashReportAutoSubmit {
-		crashSubmitted = crashlog.SubmitPending()
-	}
 	defer crashlog.CaptureFatal()
 
 	if parsed.Kind == cli.KindHelp || parsed.Help {
@@ -140,7 +134,6 @@ func main() {
 	}
 
 	disp := &app.Dispatch{
-		SteamSvc:    steamSvc,
 		BasicSvc:    basicSvc,
 		PlatformSvc: platformSvc,
 	}
@@ -154,31 +147,7 @@ func main() {
 		os.Exit(0)
 	}
 
-	if parsed.Kind == cli.KindCleanLegacyInstall {
-		winutil.AttachParentConsole()
-		os.Exit(legacyinstall.RunCleanupCommand(exeDir))
-	}
-
-	releaseSingleton, running, err := winutil.TryAcquireSingleton()
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "singleton:", err)
-		os.Exit(1)
-	}
-	if running {
-		if ferr := ipc.ForwardArgs(os.Args[1:]); ferr != nil {
-			fmt.Fprintln(os.Stderr, "another instance is running; IPC forward failed:", ferr)
-			os.Exit(1)
-		}
-		os.Exit(0)
-	}
-	defer releaseSingleton()
-	winutil.RegisterSingletonReleaser(releaseSingleton)
-
 	platform.RunUserDataMoveCleanup(exeDir, parsed.UserDataMoveFrom, parsed.UserDataMoveTo)
-
-	// Before any Steam Guard window is created, so both the modal's sensitive
-	// views and the confirmations window see the same answer.
-	steamguard.ResolveCapturePolicy(parsed.AllowSteamGuardCapture)
 
 	if parsed.NeedsHeadlessMutex() {
 		winutil.AttachParentConsole()
@@ -189,14 +158,11 @@ func main() {
 		os.Exit(0)
 	}
 
-	legacyinstall.StartupCleanup(exeDir)
-
 	app.RunGUI(app.RunGUIParams{
 		Parsed:           parsed,
 		GuiSettings:      startupSettings,
 		Services:         serviceList(),
 		Dispatch:         disp,
-		CrashSubmitted:   crashSubmitted,
 		StartupToast:     parsed.StartupToast,
 		EmbeddedAssets:   assets,
 		TrayIconPNG:      trayIconPNG,
@@ -208,8 +174,6 @@ func serviceList() []application.Service {
 	return []application.Service{
 		application.NewService(&FilesystemService{}),
 		application.NewService(platformSvc),
-		application.NewService(steamSvc),
-		application.NewService(steamGuardSvc),
 		application.NewService(controllerSvc),
 		application.NewService(basicSvc),
 		application.NewService(securitySvc),

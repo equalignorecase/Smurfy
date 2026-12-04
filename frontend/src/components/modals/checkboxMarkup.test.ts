@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const promptSource = readFileSync(new URL("./PromptModalBody.svelte", import.meta.url), "utf8");
-const steamGuardSource = readFileSync(new URL("./SteamGuardModalBody.svelte", import.meta.url), "utf8");
 
 function expectStyledCheckbox(source: string, inputMarker: string, labelMarker: string): void {
   const inputIndex = source.indexOf(inputMarker);
@@ -20,18 +19,5 @@ function expectStyledCheckbox(source: string, inputMarker: string, labelMarker: 
 describe("modal checkbox markup", () => {
   it("uses the app checkbox input and adjacent label contract in prompts", () => {
     expectStyledCheckbox(promptSource, "id={checkboxId}", "for={checkboxId}");
-  });
-
-  it("uses visible app checkboxes for both Steam Guard Remember Me controls", () => {
-    expectStyledCheckbox(
-      steamGuardSource,
-      'id="steam-guard-remember-session"',
-      'for="steam-guard-remember-session"',
-    );
-    expectStyledCheckbox(
-      steamGuardSource,
-      'id="steam-enrollment-remember-session"',
-      'for="steam-enrollment-remember-session"',
-    );
   });
 });

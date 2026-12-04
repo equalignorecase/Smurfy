@@ -11,8 +11,8 @@ import (
 	"sync"
 	"unicode"
 
-	"TcNo-Acc-Switcher/internal/fsutil"
-	"TcNo-Acc-Switcher/internal/winutil"
+	"github.com/equalignorecase/Smurfy/internal/fsutil"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 )
 
 var (

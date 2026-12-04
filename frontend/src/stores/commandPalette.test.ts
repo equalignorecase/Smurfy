@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("../../bindings/TcNo-Acc-Switcher/internal/platform/platformservice.js", () => ({
+vi.mock("../../bindings/github.com/equalignorecase/Smurfy/internal/platform/platformservice.js", () => ({
   ReadSettings: vi.fn(),
   UpdateSettings: vi.fn(),
 }));

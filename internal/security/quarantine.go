@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"TcNo-Acc-Switcher/internal/paths"
+	"github.com/equalignorecase/Smurfy/internal/paths"
 )
 
 type quarantineFailure struct {

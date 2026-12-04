@@ -14,13 +14,13 @@ import {
   currentThemeCustomAccentColor,
 } from "./stores";
 
-const OVERLAY_STYLE_ID = "tcno-theme-overlay";
-const OVERLAY_STYLE_ATTR = "data-tcno-theme-overlay";
-const ACCENT_OVERLAY_STYLE_ID = "tcno-theme-accent-overlay";
-const ACCENT_OVERLAY_STYLE_ATTR = "data-tcno-theme-accent-overlay";
-const MODAL_PRIMARY_STYLE_ID = "tcno-modal-primary-overlay";
-const MODAL_PRIMARY_STYLE_ATTR = "data-tcno-modal-primary-overlay";
-const THEME_FONT_LINK_ATTR = "data-tcno-google-fonts-theme";
+const OVERLAY_STYLE_ID = "smurfy-theme-overlay";
+const OVERLAY_STYLE_ATTR = "data-smurfy-theme-overlay";
+const ACCENT_OVERLAY_STYLE_ID = "smurfy-theme-accent-overlay";
+const ACCENT_OVERLAY_STYLE_ATTR = "data-smurfy-theme-accent-overlay";
+const MODAL_PRIMARY_STYLE_ID = "smurfy-modal-primary-overlay";
+const MODAL_PRIMARY_STYLE_ATTR = "data-smurfy-modal-primary-overlay";
+const THEME_FONT_LINK_ATTR = "data-smurfy-google-fonts-theme";
 
 const WINDOWS_ACCENT_CHANGED_EVENT = "windows-accent-changed";
 

@@ -7,17 +7,15 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"TcNo-Acc-Switcher/internal/basic"
-	"TcNo-Acc-Switcher/internal/cli"
-	"TcNo-Acc-Switcher/internal/platform"
-	"TcNo-Acc-Switcher/internal/security"
-	"TcNo-Acc-Switcher/internal/shortcuts"
-	"TcNo-Acc-Switcher/internal/steam"
-	"TcNo-Acc-Switcher/internal/winutil"
+	"github.com/equalignorecase/Smurfy/internal/basic"
+	"github.com/equalignorecase/Smurfy/internal/cli"
+	"github.com/equalignorecase/Smurfy/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/security"
+	"github.com/equalignorecase/Smurfy/internal/shortcuts"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 )
 
 type Dispatch struct {
-	SteamSvc    *steam.SteamService
 	BasicSvc    *basic.BasicService
 	PlatformSvc *platform.PlatformService
 }
@@ -156,11 +154,6 @@ func (d *Dispatch) RunHeadless(p cli.Parsed) error {
 		return err
 	}
 	switch p.Kind {
-	case cli.KindSwapSteam:
-		if err := d.commandAdapter(steam.PlatformKey).Swap(p.SteamID64, p.PersonaState, p.PassthroughLaunchArgs); err != nil {
-			return err
-		}
-		return d.LaunchAfterSwap(p)
 	case cli.KindSwapBasic:
 		if err := d.commandAdapter(p.PlatformKey).Swap(p.UniqueID, -1, p.PassthroughLaunchArgs); err != nil {
 			return err
@@ -168,6 +161,8 @@ func (d *Dispatch) RunHeadless(p cli.Parsed) error {
 		return d.LaunchAfterSwap(p)
 	case cli.KindLogout:
 		return d.RunLogout(p)
+	case cli.KindSwapSteam:
+		return cli.ErrSteamShortcutUnavailable
 	default:
 		return nil
 	}
@@ -195,7 +190,7 @@ func (d *Dispatch) RunLogout(p cli.Parsed) error {
 	}
 	plat := strings.TrimSpace(p.LogoutPlatform)
 	if plat == "" {
-		plat = steam.PlatformKey
+		return fmt.Errorf("logout: platform required")
 	}
 	return d.commandAdapter(plat).Logout()
 }

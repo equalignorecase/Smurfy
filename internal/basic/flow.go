@@ -11,15 +11,13 @@ import (
 	"strings"
 	"time"
 
-	"TcNo-Acc-Switcher/internal/fsutil"
-	"TcNo-Acc-Switcher/internal/paths"
-	"TcNo-Acc-Switcher/internal/platform"
-	"TcNo-Acc-Switcher/internal/profileimage"
-	"TcNo-Acc-Switcher/internal/security"
-	"TcNo-Acc-Switcher/internal/stability"
-	"TcNo-Acc-Switcher/internal/stats"
-	"TcNo-Acc-Switcher/internal/tray"
-	"TcNo-Acc-Switcher/internal/winutil"
+	"github.com/equalignorecase/Smurfy/internal/fsutil"
+	"github.com/equalignorecase/Smurfy/internal/paths"
+	"github.com/equalignorecase/Smurfy/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/profileimage"
+	"github.com/equalignorecase/Smurfy/internal/security"
+	"github.com/equalignorecase/Smurfy/internal/tray"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/sjson"
@@ -968,10 +966,6 @@ func SwapTo(deps FlowDeps, platformKey, uniqueID string, extraLaunchArgs []strin
 	time.Sleep(postRestoreSettle)
 	_ = touchLastUsed(fc.PlatformKey, uniqueID)
 	recordBasicTrayRecent(platformKey, uniqueID)
-	stability.OnSuccessfulSwitch(platformKey)
-	if err := stats.IncrementSwitches(platformKey); err != nil {
-		return err
-	}
 	if !ps.AutoStart {
 		tray.MaybeHideMainWindow()
 		return nil

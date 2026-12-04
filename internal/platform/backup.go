@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"TcNo-Acc-Switcher/internal/fsutil"
+	"github.com/equalignorecase/Smurfy/internal/fsutil"
 )
 
 type BackupResult struct {

@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"TcNo-Acc-Switcher/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/platform"
 )
 
 // PlatformIndex maps CLI short tokens to full platform names from Platforms.json.

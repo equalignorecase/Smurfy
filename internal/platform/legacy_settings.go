@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"TcNo-Acc-Switcher/internal/settingsfile"
+	"github.com/equalignorecase/Smurfy/internal/settingsfile"
 )
 
 const legacyWindowSettingsFileName = "WindowSettings.json"

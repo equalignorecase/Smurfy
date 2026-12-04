@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PlatformStartup } from "../../bindings/TcNo-Acc-Switcher/internal/platform/models.js";
+import type { PlatformStartup } from "../../bindings/github.com/equalignorecase/Smurfy/internal/platform/models.js";
 import { applySinglePlatformStartupRoute, parseHash, serializeRoute, type Route } from "./routeCodec";
 
 function startup(overrides: Partial<PlatformStartup> = {}): PlatformStartup {

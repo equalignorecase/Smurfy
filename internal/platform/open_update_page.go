@@ -4,7 +4,7 @@ import (
 	"os/exec"
 	"runtime"
 
-	"TcNo-Acc-Switcher/internal/winutil"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 )
 
 // Latest GitHub releases for this app (used by download links and update toasts).

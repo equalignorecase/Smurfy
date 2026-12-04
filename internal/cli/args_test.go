@@ -8,6 +8,28 @@ import (
 	"testing"
 )
 
+func TestParseRejectsSteamShortcutWithoutSteamPlatform(t *testing.T) {
+	riotOnly := &PlatformIndex{Names: map[string]string{"riot games": "Riot Games"}}
+	for _, idx := range []*PlatformIndex{riotOnly, nil} {
+		if _, err := Parse([]string{"+s:76561197960287930"}, idx); err == nil || !strings.Contains(err.Error(), "Steam") {
+			t.Fatalf("Steam command with index %#v: got %v, want unsupported Steam error", idx, err)
+		}
+	}
+}
+
+func TestRejectRetiredSteamShortcutBeforeForwarding(t *testing.T) {
+	for _, arg := range []string{"+s:76561197960287930", "+Steam:76561197960287930", "tcno://s:76561197960287930", "smurfy://+s:76561197960287930"} {
+		if err := RejectRetiredSteamShortcuts([]string{"-v", arg}); err == nil {
+			t.Fatalf("%q: expected an error", arg)
+		}
+	}
+	for _, arg := range []string{"+r:account", "smurfy://r:account", "--example=s:value"} {
+		if err := RejectRetiredSteamShortcuts([]string{arg}); err != nil {
+			t.Fatalf("%q: %v", arg, err)
+		}
+	}
+}
+
 func TestParsePassthroughLaunchArgs(t *testing.T) {
 	idx := &PlatformIndex{
 		Names: map[string]string{"steam": "Steam"},

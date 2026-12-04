@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"TcNo-Acc-Switcher/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/platform"
 )
 
 func TestExpandDescriptorVariables_Basic(t *testing.T) {

@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"TcNo-Acc-Switcher/internal/paths"
-	"TcNo-Acc-Switcher/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/paths"
+	"github.com/equalignorecase/Smurfy/internal/platform"
 )
 
 func loadDescriptor(raw []byte, platformKey string) (platform.Descriptor, error) {

@@ -7,12 +7,12 @@ import (
 	"strings"
 	"sync"
 
-	"TcNo-Acc-Switcher/internal/paths"
-	"TcNo-Acc-Switcher/internal/settingsfile"
+	"github.com/equalignorecase/Smurfy/internal/paths"
+	"github.com/equalignorecase/Smurfy/internal/settingsfile"
 )
 
 // UserDataDirName is the folder that holds per-user app data (%AppData% for installs, or next to exe for portable).
-const UserDataDirName = "V-Shift"
+const UserDataDirName = settingsfile.UserDataDirName
 
 var (
 	resolvedUserDataMu  sync.RWMutex
@@ -21,18 +21,14 @@ var (
 	pathsInitialized    bool
 )
 
-// DefaultUserDataDir returns the default install location (%AppData%/V-Shift on Windows).
+// DefaultUserDataDir returns the default install location (%AppData%/Smurfy on Windows).
 func DefaultUserDataDir() (string, error) {
-	cfg, err := os.UserConfigDir()
-	if err != nil {
-		return "", err
-	}
-	return filepath.Join(cfg, UserDataDirName), nil
+	return settingsfile.DefaultUserDataDir()
 }
 
-// PortableUserDataDir returns {exeDir}/V-Shift/.
+// PortableUserDataDir returns the Smurfy directory beside the executable.
 func PortableUserDataDir(exeDir string) string {
-	return filepath.Join(filepath.Clean(exeDir), UserDataDirName)
+	return settingsfile.PortableUserDataDir(exeDir)
 }
 
 // ResolveUserDataDir picks the effective user data folder from settings, portable auto-detect, or AppData default.
@@ -49,14 +45,10 @@ func ResolveUserDataDir(exeDir string, s AppSettings) (string, error) {
 		return cachedDir, nil
 	}
 
-	portable := PortableUserDataDir(exeDir)
-	if st, err := os.Stat(portable); err == nil && st.IsDir() {
-		return portable, nil
-	}
-	// Pre-rebrand portable folder (before MigrateLegacyBrandPaths, or if rename failed).
-	legacyPortable := settingsfile.LegacyPortableUserDataDir(exeDir)
-	if st, err := os.Stat(legacyPortable); err == nil && st.IsDir() {
-		return legacyPortable, nil
+	for _, portable := range settingsfile.PortableSearchDirs(exeDir) {
+		if st, err := os.Stat(portable); err == nil && st.IsDir() {
+			return portable, nil
+		}
 	}
 	return DefaultUserDataDir()
 }

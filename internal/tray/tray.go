@@ -12,10 +12,10 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"TcNo-Acc-Switcher/internal/i18n"
-	"TcNo-Acc-Switcher/internal/platform"
-	"TcNo-Acc-Switcher/internal/profileimage"
-	"TcNo-Acc-Switcher/internal/security"
+	"github.com/equalignorecase/Smurfy/internal/i18n"
+	"github.com/equalignorecase/Smurfy/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/profileimage"
+	"github.com/equalignorecase/Smurfy/internal/security"
 
 	"github.com/nfnt/resize"
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -206,7 +206,7 @@ func (m *Manager) rebuildMenuLocked() {
 			item.OnClick(func(_ *application.Context) {
 				if err := m.handleAccountClick(plat, u.Arg); err != nil {
 					slog.Default().Warn("tray switch failed", slog.Any("err", err))
-					platform.NotifyNative("tcno-tray-switch-failed", "Smurfy", err.Error(), map[string]interface{}{
+					platform.NotifyNative("smurfy-tray-switch-failed", "Smurfy", err.Error(), map[string]interface{}{
 						"type":     "tray-switch-failed",
 						"platform": plat,
 					})

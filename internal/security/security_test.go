@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"TcNo-Acc-Switcher/internal/passwordpolicy"
-	"TcNo-Acc-Switcher/internal/paths"
+	"github.com/equalignorecase/Smurfy/internal/passwordpolicy"
+	"github.com/equalignorecase/Smurfy/internal/paths"
 )
 
 func resetSecurityTest(t *testing.T) string {

@@ -11,9 +11,9 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/updater"
 
-	"TcNo-Acc-Switcher/internal/appclient"
-	"TcNo-Acc-Switcher/internal/crashlog"
-	"TcNo-Acc-Switcher/internal/updatecheck"
+	"github.com/equalignorecase/Smurfy/internal/appclient"
+	"github.com/equalignorecase/Smurfy/internal/crashlog"
+	"github.com/equalignorecase/Smurfy/internal/updatecheck"
 )
 
 var (
@@ -43,7 +43,7 @@ func emitAppUpdateAvailable(message string) {
 		Message:     message,
 		DownloadURL: updateDownloadPageURL,
 	})
-	NotifyNative("tcno-update-available", "Smurfy", message, map[string]interface{}{
+	NotifyNative("smurfy-update-available", "Smurfy", message, map[string]interface{}{
 		"type": "update-available",
 		"url":  updateDownloadPageURL,
 	})
@@ -115,12 +115,12 @@ func EnableAutoRestartAfterUpdate(app *application.App) {
 		return
 	}
 	app.Event.On(updater.EventUpdateAvailable, func(*application.CustomEvent) {
-		NotifyNative("tcno-update-downloading", "Smurfy", "An update is available. Downloading it now.", map[string]interface{}{
+		NotifyNative("smurfy-update-downloading", "Smurfy", "An update is available. Downloading it now.", map[string]interface{}{
 			"type": "update-available",
 		})
 	})
 	app.Event.On(updater.EventUpdateReady, func(*application.CustomEvent) {
-		NotifyNative("tcno-update-ready", "Smurfy", "Update installed. Restarting Smurfy.", map[string]interface{}{
+		NotifyNative("smurfy-update-ready", "Smurfy", "Update installed. Restarting Smurfy.", map[string]interface{}{
 			"type": "update-ready",
 		})
 		go func() {

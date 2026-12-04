@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"TcNo-Acc-Switcher/internal/fsutil"
-	"TcNo-Acc-Switcher/internal/paths"
+	"github.com/equalignorecase/Smurfy/internal/fsutil"
+	"github.com/equalignorecase/Smurfy/internal/paths"
 )
 
 // idsFileMu serializes the read-modify-write cycles over ids.json.

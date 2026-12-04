@@ -4,9 +4,9 @@ import (
 	"errors"
 	"strings"
 
-	"TcNo-Acc-Switcher/internal/platform"
-	"TcNo-Acc-Switcher/internal/security"
-	"TcNo-Acc-Switcher/internal/winutil"
+	"github.com/equalignorecase/Smurfy/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/security"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 )
 
 // ClosePlatform ends the platform the same way switching accounts does: the

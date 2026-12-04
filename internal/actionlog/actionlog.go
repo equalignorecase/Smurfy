@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"TcNo-Acc-Switcher/internal/logredact"
+	"github.com/equalignorecase/Smurfy/internal/logredact"
 )
 
 const (

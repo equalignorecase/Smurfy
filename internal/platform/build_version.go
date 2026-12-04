@@ -1,7 +1,7 @@
 package platform
 
 import (
-	buildinfo "TcNo-Acc-Switcher/build"
+	buildinfo "github.com/equalignorecase/Smurfy/build"
 )
 
 func appVersionFromBuildConfig() string {

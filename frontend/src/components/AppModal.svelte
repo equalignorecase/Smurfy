@@ -8,10 +8,8 @@
   import PasswordSetupModalBody from "./modals/PasswordSetupModalBody.svelte";
   import TagExpiryModalBody from "./modals/TagExpiryModalBody.svelte";
   import FolderPickerModalBody from "./modals/FolderPickerModalBody.svelte";
-  import FeedbackModalBody from "./modals/FeedbackModalBody.svelte";
   import CrashReportModalBody from "./modals/CrashReportModalBody.svelte";
   import UpdateModalBody from "./modals/UpdateModalBody.svelte";
-  import SteamGuardModalBody from "./modals/SteamGuardModalBody.svelte";
 
   $: m = $activeModal;
 
@@ -113,12 +111,6 @@
           showPortableButton={shown.showPortableButton ?? false}
           on:resolve={onResolve}
         />
-      {:else if shown.kind === "feedback"}
-        <FeedbackModalBody
-          mode={shown.mode}
-          platform={shown.platform ?? ""}
-          on:resolve={onResolve}
-        />
       {:else if shown.kind === "crashReport"}
         <CrashReportModalBody
           on:resolve={onResolve}
@@ -127,13 +119,6 @@
         <UpdateModalBody
           message={shown.message}
           downloadUrl={shown.downloadUrl}
-        />
-      {:else if shown.kind === "steamGuard"}
-        <SteamGuardModalBody
-          account={shown.account}
-          entry={shown.entry}
-          knownAccounts={shown.knownAccounts}
-          controller={shown.controller}
         />
       {/if}
     {/key}

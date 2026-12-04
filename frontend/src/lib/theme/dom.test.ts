@@ -32,7 +32,7 @@ vi.mock("../updaterTheme", () => updaterThemeMock);
 vi.mock("../../styles/modal-primary.scss?inline", () => ({
   default: "/* modal primary */",
 }));
-vi.mock("../../../bindings/TcNo-Acc-Switcher/internal/platform/platformservice.js", () => platformServiceMock);
+vi.mock("../../../bindings/github.com/equalignorecase/Smurfy/internal/platform/platformservice.js", () => platformServiceMock);
 
 type LoadedThemeModules = {
   dom: typeof import("./dom");
@@ -133,7 +133,7 @@ function cssVar(css: string, name: string): string {
 
 function getAccentOverlayCss(): string {
   const style = (document as unknown as { getElementById: (id: string) => FakeElement | null }).getElementById(
-    "tcno-theme-accent-overlay",
+    "smurfy-theme-accent-overlay",
   );
   expect(style).not.toBeNull();
   return style?.textContent ?? "";

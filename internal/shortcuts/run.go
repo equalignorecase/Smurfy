@@ -7,11 +7,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"TcNo-Acc-Switcher/internal/exeicon"
-	"TcNo-Acc-Switcher/internal/paths"
-	"TcNo-Acc-Switcher/internal/platform"
-	"TcNo-Acc-Switcher/internal/stats"
-	"TcNo-Acc-Switcher/internal/winutil"
+	"github.com/equalignorecase/Smurfy/internal/exeicon"
+	"github.com/equalignorecase/Smurfy/internal/paths"
+	"github.com/equalignorecase/Smurfy/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 )
 
 // RunShortcut uses LoginCache copy, else Desktop (non-recursive), else Start Menu (recursive).
@@ -44,8 +43,7 @@ func RunShortcut(platformKey, fileName string, admin bool) error {
 		startErr = winutil.Start("cmd.exe", []string{"/C", "start", "", full}, winutil.StartOpts{})
 	}
 	if startErr == nil {
-		_ = stats.IncrementGamesLaunched(platformKey)
-	}
+		}
 	return startErr
 }
 

@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	basicplatforms "TcNo-Acc-Switcher/internal/basic/platforms"
-	"TcNo-Acc-Switcher/internal/platform"
+	basicplatforms "github.com/equalignorecase/Smurfy/internal/basic/platforms"
+	"github.com/equalignorecase/Smurfy/internal/platform"
 )
 
 type profileImageSource struct {

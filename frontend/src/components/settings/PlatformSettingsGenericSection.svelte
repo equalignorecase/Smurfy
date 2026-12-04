@@ -11,7 +11,7 @@
   import SettingsToggle from "./SettingsToggle.svelte";
   import SettingsField from "./SettingsField.svelte";
   import ProcessMethodDropdown from "./ProcessMethodDropdown.svelte";
-  import type { PlatformSettings } from "../../../bindings/TcNo-Acc-Switcher/internal/platform/models";
+  import type { PlatformSettings } from "../../../bindings/github.com/equalignorecase/Smurfy/internal/platform/models";
 
   export let name: string;
   export let genericPS: PlatformSettings;

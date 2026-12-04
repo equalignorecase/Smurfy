@@ -130,7 +130,7 @@ func TestInitDataPathsMigratesLegacyBrandFolder(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(want, "Accounts")); err != nil {
 		t.Fatalf("accounts should have migrated: %v", err)
 	}
-	if _, err := os.Stat(filepath.Join(want, "V-Shift.settings.json")); err != nil {
+	if _, err := os.Stat(filepath.Join(want, "Smurfy.settings.json")); err != nil {
 		t.Fatalf("settings should be renamed: %v", err)
 	}
 	if _, err := os.Stat(legacyPortable); !os.IsNotExist(err) {
@@ -186,7 +186,7 @@ func TestLiftLegacyFileDropsGeneratedFile(t *testing.T) {
 }
 
 func TestIsUnderSkippedUserData(t *testing.T) {
-	src := filepath.Join(`C:\`, "V-Shift")
+	src := filepath.Join(`C:\`, "Smurfy")
 	cases := []struct {
 		path string
 		want bool

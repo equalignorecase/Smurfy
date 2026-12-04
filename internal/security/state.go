@@ -16,8 +16,8 @@ import (
 	"sync"
 	"time"
 
-	"TcNo-Acc-Switcher/internal/passwordpolicy"
-	"TcNo-Acc-Switcher/internal/paths"
+	"github.com/equalignorecase/Smurfy/internal/passwordpolicy"
+	"github.com/equalignorecase/Smurfy/internal/paths"
 
 	"golang.org/x/crypto/argon2"
 	"golang.org/x/crypto/hkdf"

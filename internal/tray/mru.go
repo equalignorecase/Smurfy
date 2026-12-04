@@ -10,8 +10,8 @@ import (
 	"strings"
 	"sync"
 
-	"TcNo-Acc-Switcher/internal/fsutil"
-	"TcNo-Acc-Switcher/internal/paths"
+	"github.com/equalignorecase/Smurfy/internal/fsutil"
+	"github.com/equalignorecase/Smurfy/internal/paths"
 )
 
 const trayUsersFile = "Tray_Users.json"

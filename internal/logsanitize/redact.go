@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"TcNo-Acc-Switcher/internal/logredact"
+	"github.com/equalignorecase/Smurfy/internal/logredact"
 )
 
 type secretReplacement struct {

@@ -6,9 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"TcNo-Acc-Switcher/internal/appclient"
-	"TcNo-Acc-Switcher/internal/stats"
-	"TcNo-Acc-Switcher/internal/winutil"
+	"github.com/equalignorecase/Smurfy/internal/appclient"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 )
 
 func (p *PlatformService) SetLanguage(code string) error {
@@ -201,7 +200,6 @@ func (p *PlatformService) SetStatsEnabled(enabled bool) error {
 	if err != nil {
 		return err
 	}
-	stats.SetStatsCollectionEnabled(enabled)
 	return nil
 }
 

@@ -3,11 +3,9 @@ package app
 import (
 	"strings"
 
-	"TcNo-Acc-Switcher/internal/basic"
-	"TcNo-Acc-Switcher/internal/platform"
-	"TcNo-Acc-Switcher/internal/security"
-	"TcNo-Acc-Switcher/internal/stats"
-	"TcNo-Acc-Switcher/internal/steam"
+	"github.com/equalignorecase/Smurfy/internal/basic"
+	"github.com/equalignorecase/Smurfy/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/security"
 )
 
 // RegisterStartupAccountCounts wires per-platform account totals for GetStartup skeleton hints.
@@ -16,7 +14,7 @@ func RegisterStartupAccountCounts() {
 	platform.SetStartupTagCountResolver(resolveStartupTagCounts)
 }
 
-func resolveStartupAccountCounts(platformNames []string, statsEnabled bool) map[string]int {
+func resolveStartupAccountCounts(platformNames []string, _ bool) map[string]int {
 	out := make(map[string]int, len(platformNames))
 	if security.AppLocked() {
 		return out
@@ -26,22 +24,12 @@ func resolveStartupAccountCounts(platformNames []string, statsEnabled bool) map[
 		if name == "" {
 			continue
 		}
-		if statsEnabled {
-			if count, ok := stats.LookupPlatformAccountCount(name); ok {
-				out[name] = count
-				continue
-			}
-		}
-		if strings.EqualFold(name, steam.PlatformKey) {
-			out[name] = steam.CountSavedAccounts()
-		} else {
-			out[name] = basic.CountSavedAccounts(name)
-		}
+		out[name] = basic.CountSavedAccounts(name)
 	}
 	return out
 }
 
-func resolveStartupTagCounts(platformNames []string, statsEnabled bool) map[string]platform.PlatformTagCountInfo {
+func resolveStartupTagCounts(platformNames []string, _ bool) map[string]platform.PlatformTagCountInfo {
 	out := make(map[string]platform.PlatformTagCountInfo, len(platformNames))
 	if security.AppLocked() {
 		return out

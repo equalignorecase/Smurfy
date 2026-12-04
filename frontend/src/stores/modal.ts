@@ -1,11 +1,5 @@
 import type { ComponentType, SvelteComponent } from "svelte";
 import { get, writable } from "svelte/store";
-import type {
-  SteamGuardAccountRef,
-  SteamGuardAccountSummary,
-  SteamGuardModalController,
-  SteamGuardModalEntry,
-} from "../lib/steamGuardModal";
 
 type ModalBase = { id: number };
 
@@ -84,14 +78,6 @@ type ActiveModal =
     })
   | (ModalBase & {
       kind: "crashReport";
-    })
-  | (ModalBase & {
-      kind: "steamGuard";
-      title: string;
-      account: SteamGuardAccountRef;
-      entry: SteamGuardModalEntry;
-      knownAccounts: SteamGuardAccountSummary[];
-      controller: SteamGuardModalController;
     });
 
 export type CrashReportChoice = "no" | "yes" | "always";
@@ -290,7 +276,7 @@ export function openFolderPicker(
     negativeLabel?: string;
     dirsOnly?: boolean;
     soughtFilename?: string;
-    /** Folder-name pattern to highlight, e.g. `TcNo-Acc-Switcher-SteamGuard*`. */
+    /** Folder-name pattern to highlight, e.g. `Smurfy-SteamGuard*`. */
     suggestedFolder?: string;
     showPortableButton?: boolean;
   } & ModalBodyOptions,
@@ -350,69 +336,6 @@ export function openCrashReportPrompt(): Promise<CrashReportChoice> {
       kind: "crashReport",
     });
   });
-}
-
-export type OpenSteamGuardModalOptions = {
-  account: SteamGuardAccountRef;
-  controller: SteamGuardModalController;
-  entry?: SteamGuardModalEntry;
-  knownAccounts?: SteamGuardAccountSummary[];
-  title?: string;
-};
-
-export function openSteamGuardModal(opts: OpenSteamGuardModalOptions): Promise<void> {
-  return new Promise((resolve) => {
-    resolver = () => resolve();
-    activeModal.set({
-      id: bumpId(),
-      kind: "steamGuard",
-      title: opts.title ?? "Steam Guard",
-      account: opts.account,
-      entry: opts.entry ?? "account",
-      knownAccounts: opts.knownAccounts ?? [],
-      controller: opts.controller,
-    });
-  });
-}
-
-export function openSteamGuardForAccount(
-  account: SteamGuardAccountRef,
-  controller: SteamGuardModalController,
-  knownAccounts: SteamGuardAccountSummary[] = [],
-): Promise<void> {
-  return openSteamGuardModal({ account, controller, knownAccounts, entry: "account" });
-}
-
-export function openSteamGuardImport(
-  account: SteamGuardAccountRef,
-  controller: SteamGuardModalController,
-): Promise<void> {
-  return openSteamGuardModal({ account, controller, entry: "import" });
-}
-
-export function openSteamGuardEnrollment(
-  account: SteamGuardAccountRef,
-  controller: SteamGuardModalController,
-): Promise<void> {
-  return openSteamGuardModal({ account, controller, entry: "enrollment" });
-}
-
-export function openSteamGuardQrLogin(
-  account: SteamGuardAccountRef,
-  controller: SteamGuardModalController,
-): Promise<void> {
-  return openSteamGuardModal({ account, controller, entry: "qr" });
-}
-
-/**
- * Settles and closes the Steam Guard modal when it is the one open. There is one
- * slot and one resolver here, so a dialog opened from inside the live modal
- * replaces it and overwrites the resolver, leaving the opener's promise pending
- * for good. Flows that open their own dialogs close it deliberately first.
- */
-export function dismissSteamGuardModal(): void {
-  if (get(activeModal)?.kind !== "steamGuard") return;
-  dismissModal();
 }
 
 export function cancelActiveModal(): void {

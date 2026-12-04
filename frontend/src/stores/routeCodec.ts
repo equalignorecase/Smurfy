@@ -1,4 +1,4 @@
-import type { PlatformStartup } from "../../bindings/TcNo-Acc-Switcher/internal/platform/models.js";
+import type { PlatformStartup } from "../../bindings/github.com/equalignorecase/Smurfy/internal/platform/models.js";
 
 export type Route =
   | { page: "home" }
@@ -39,7 +39,7 @@ type RouteParser = (parts: string[]) => Route | null;
 
 const ROUTE_PARSERS: Record<string, RouteParser> = {
   "":                  () => ({ page: "home" }),
-  home:                () => ({ page: "home" }),
+  home:                () => ({ page: "platform", platformName: RIOT_PLATFORM }),
   settings:            () => ({ page: "settings" }),
   "preview-css":       () => ({ page: "preview-css" }),
   test:                () => ({ page: "preview-css" }),
@@ -50,7 +50,7 @@ const ROUTE_PARSERS: Record<string, RouteParser> = {
 };
 
 export function parseHash(hash: string): Route | null {
-  let h = (hash.startsWith("#") ? hash.slice(1) : hash).trim();
+  const h = (hash.startsWith("#") ? hash.slice(1) : hash).trim();
   if (!h || h === "/" || h.toLowerCase() === "home") {
     return { page: "platform", platformName: RIOT_PLATFORM };
   }
@@ -97,10 +97,6 @@ export function applySinglePlatformStartupRoute(r: Route, startup: PlatformStart
   }
   if (r.page === "home" || r.page === "manage-platforms" || r.page === "steam-advanced-clearing" || r.page === "steam-confirmations") {
     return validateRoute({ page: "platform", platformName: RIOT_PLATFORM }, startup);
-  }
-  const enabled = startup.homePlatformOrder ?? [];
-  if (enabled.length === 1 && r.page === "home") {
-    return validateRoute({ page: "platform", platformName: enabled[0] }, startup);
   }
   return r;
 }

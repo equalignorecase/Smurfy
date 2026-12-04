@@ -1,5 +1,5 @@
 import { get } from "svelte/store";
-import * as PlatformService from "../../../bindings/TcNo-Acc-Switcher/internal/platform/platformservice.js";
+import * as PlatformService from "../../../bindings/github.com/equalignorecase/Smurfy/internal/platform/platformservice.js";
 import { offlineMode } from "../../stores/offlineMode";
 import { setUserOverride } from "../../stores/backgroundImage";
 import { scheduleUpdaterThemeSync } from "../updaterTheme";
@@ -154,8 +154,8 @@ async function applyTheme(id: string): Promise<void> {
 
   removeThemeOverlay();
   const style = document.createElement("style");
-  style.id = "tcno-theme-overlay";
-  style.setAttribute("data-tcno-theme-overlay", "");
+  style.id = "smurfy-theme-overlay";
+  style.setAttribute("data-smurfy-theme-overlay", "");
   style.textContent = css;
   document.head.appendChild(style);
   currentThemeId.set(id);

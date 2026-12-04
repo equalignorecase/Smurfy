@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import * as PlatformService from "../../../bindings/TcNo-Acc-Switcher/internal/platform/platformservice.js";
+  import * as PlatformService from "../../../bindings/github.com/equalignorecase/Smurfy/internal/platform/platformservice.js";
   import { openExternalUrl } from "../../lib/openExternalUrl";
   import { t } from "../../stores/i18n";
   import { checkForUpdatesManually } from "../../lib/checkForUpdates";
@@ -45,7 +45,7 @@
 
 <div class="about-modal">
   <div class="brandBlock">
-    <img class="brand-mark__logo" src="/img/vshift-logo.png" alt="" width="72" height="72" draggable="false" />
+    <img class="brand-mark__logo" src="/img/smurfy-logo.png" alt="" width="72" height="72" draggable="false" />
   </div>
   <div class="rightContent">
     <h2>Smurfy</h2>

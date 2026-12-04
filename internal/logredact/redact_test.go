@@ -7,9 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"TcNo-Acc-Switcher/internal/logredact"
-	"TcNo-Acc-Switcher/internal/steamguard/mafile"
-	"TcNo-Acc-Switcher/internal/steamguard/qr"
+	"github.com/equalignorecase/Smurfy/internal/logredact"
 )
 
 func TestRedactTextRemovesLabelledSecretsAndQRChallenges(t *testing.T) {
@@ -26,28 +24,31 @@ func TestRedactTextRemovesLabelledSecretsAndQRChallenges(t *testing.T) {
 	assertAbsent(t, output, sentinels...)
 }
 
-func TestHandlerRedactsStructuredSteamGuardValuesAndPreservesIdentifiers(t *testing.T) {
+func TestHandlerRedactsStructuredCredentialsAndPreservesIdentifiers(t *testing.T) {
 	const (
-		shared   = "SHARED_STRUCT_SENTINEL"
-		identity = "IDENTITY_STRUCT_SENTINEL"
-		token    = "TOKEN_STRUCT_SENTINEL"
-		wrapped  = "WRAPPED_ERROR_SENTINEL"
-		steamID  = "76561198123456789"
-		username = "ordinary_username"
+		password  = "PASSWORD_STRUCT_SENTINEL"
+		token     = "TOKEN_STRUCT_SENTINEL"
+		wrapped   = "WRAPPED_ERROR_SENTINEL"
+		accountID = "public-account-id"
+		username  = "ordinary_username"
 	)
-	account := mafile.Account{
-		SharedSecret: shared, IdentitySecret: identity, AccountName: username,
-		Session: &mafile.SessionData{AccessToken: token, SteamID: 76561198123456789},
+	account := struct {
+		Username string
+		Password string
+		Details  map[string]string
+	}{
+		Username: username,
+		Password: password,
+		Details:  map[string]string{"access_token": token, "account_id": accountID},
 	}
-	challenge := qr.Challenge{Version: 1, ClientID: 998877665544332211}
 
 	var output bytes.Buffer
 	logger := slog.New(logredact.NewHandler(slog.NewTextHandler(&output, nil))).With("account", account)
-	logger.Error("Steam Guard failed", "err", fmt.Errorf("wrapped: refresh_token=%s", wrapped), "qr", challenge, "accountID", steamID, "username", username)
+	logger.Error("Account switch failed", "err", fmt.Errorf("wrapped: refresh_token=%s", wrapped))
 
 	logged := output.String()
-	assertAbsent(t, logged, shared, identity, token, wrapped, "998877665544332211")
-	for _, public := range []string{steamID, username} {
+	assertAbsent(t, logged, password, token, wrapped)
+	for _, public := range []string{accountID, username} {
 		if !strings.Contains(logged, public) {
 			t.Fatalf("public identifier %q was unexpectedly removed: %s", public, logged)
 		}

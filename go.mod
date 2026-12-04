@@ -1,4 +1,4 @@
-module TcNo-Acc-Switcher
+module github.com/equalignorecase/Smurfy
 
 go 1.26.5
 

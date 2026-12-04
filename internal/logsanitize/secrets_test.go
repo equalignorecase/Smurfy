@@ -4,45 +4,29 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/equalignorecase/Smurfy/internal/paths"
 )
 
-// A loginusers.vdf caught mid-write: the key is there, its value is not.
-// steamvdf panics on this rather than returning an error, and logsanitize runs
-// on the logging path - a crash here would take down the app while it was
-// trying to record why something went wrong.
-const truncatedLoginUsers = "\"users\"\n{\n\t\"76561198000000100\"\n\t{\n\t\t\"AccountName\""
-
-func TestParseLoginUsers_truncatedFileErrorsNotPanics(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "loginusers.vdf")
-	if err := os.WriteFile(path, []byte(truncatedLoginUsers), 0o600); err != nil {
-		t.Fatal(err)
+func TestCollectLoginCacheAccounts(t *testing.T) {
+	root := t.TempDir()
+	paths.InitDataRoot(root)
+	files := map[string]string{
+		"Riot Games": `{"ids":{" riot-account-id ":" riot-account-name "}}`,
+		"Corrupt":    `{"ids":{`,
+		"Empty":      `{"ids":{}}`,
 	}
-
-	users, err := parseLoginUsers(path)
-	if err == nil {
-		t.Fatalf("parseLoginUsers(truncated) = %v, nil; want an error", users)
+	for platformName, contents := range files {
+		dir := filepath.Join(root, "LoginCache", platformName)
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "ids.json"), []byte(contents), 0o600); err != nil {
+			t.Fatal(err)
+		}
 	}
-	if users != nil {
-		t.Errorf("users = %v, want nil on failure", users)
-	}
-}
-
-func TestParseLoginUsers_wellFormedFileParses(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "loginusers.vdf")
-	content := truncatedLoginUsers + "\t\t\"kevin\"\n\t\t\"PersonaName\"\t\t\"Kev\"\n\t}\n}\n"
-	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
-		t.Fatal(err)
-	}
-
-	users, err := parseLoginUsers(path)
-	if err != nil {
-		t.Fatalf("parseLoginUsers error: %v", err)
-	}
-	if len(users) != 1 {
-		t.Fatalf("got %d users, want 1: %+v", len(users), users)
-	}
-	got := users[0]
-	if got.steamID != "76561198000000100" || got.accountName != "kevin" || got.personaName != "Kev" {
-		t.Errorf("user = %+v, want the written account", got)
+	if got := collectLoginCacheAccounts(); len(got) != 1 || len(got[0]) != 2 ||
+		got[0][0] != "riot-account-id" || got[0][1] != "riot-account-name" {
+		t.Fatalf("collectLoginCacheAccounts() = %v, want only the Riot account ID and name", got)
 	}
 }

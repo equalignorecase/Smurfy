@@ -47,17 +47,7 @@
       <div class="app-lock-panel-inner">
         <header class="app-lock-headerbar">
           <span class="app-lock-title-left">
-            <svg
-              class="header_icon"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 768 264"
-              fill-rule="evenodd"
-              stroke-linejoin="round"
-              stroke-miterlimit="2"
-              aria-hidden="true"
-            >
-              <use href="img/TcNo_Logo_Flat.svg#logo"></use>
-            </svg>
+            <img class="header_icon" src="/img/smurfy-logo.png" alt="" />
           </span>
           <span id={titleId} class="app-lock-title-drag">
             {$t("Security_Locked_Title")}

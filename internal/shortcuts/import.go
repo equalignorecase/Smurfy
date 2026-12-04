@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"TcNo-Acc-Switcher/internal/fsutil"
-	"TcNo-Acc-Switcher/internal/paths"
-	"TcNo-Acc-Switcher/internal/security"
+	"github.com/equalignorecase/Smurfy/internal/fsutil"
+	"github.com/equalignorecase/Smurfy/internal/paths"
+	"github.com/equalignorecase/Smurfy/internal/security"
 )
 
 var ErrNoShortcutFilesInDrop = errors.New("Toast_ShortcutImportUnsupported")

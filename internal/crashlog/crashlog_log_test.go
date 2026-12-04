@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"TcNo-Acc-Switcher/internal/actionlog"
+	"github.com/equalignorecase/Smurfy/internal/actionlog"
 )
 
 func TestCaptureDump_includesLogField(t *testing.T) {

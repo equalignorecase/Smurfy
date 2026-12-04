@@ -3,9 +3,9 @@ package basic
 import (
 	"strings"
 
-	"TcNo-Acc-Switcher/internal/cli"
-	"TcNo-Acc-Switcher/internal/platform"
-	"TcNo-Acc-Switcher/internal/tray"
+	"github.com/equalignorecase/Smurfy/internal/cli"
+	"github.com/equalignorecase/Smurfy/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/tray"
 )
 
 func recordBasicTrayRecent(platformKey, uniqueID string) {

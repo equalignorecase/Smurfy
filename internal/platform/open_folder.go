@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"TcNo-Acc-Switcher/internal/winutil"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 )
 
 // OpenPathInFileManager opens a directory in the OS file manager (Explorer, Finder, xdg-open).

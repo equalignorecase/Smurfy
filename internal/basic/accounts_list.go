@@ -5,11 +5,10 @@ import (
 	"strings"
 	"time"
 
-	"TcNo-Acc-Switcher/internal/accountlist"
-	"TcNo-Acc-Switcher/internal/platform"
-	"TcNo-Acc-Switcher/internal/profileimage"
-	"TcNo-Acc-Switcher/internal/security"
-	"TcNo-Acc-Switcher/internal/stats"
+	"github.com/equalignorecase/Smurfy/internal/accountlist"
+	"github.com/equalignorecase/Smurfy/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/profileimage"
+	"github.com/equalignorecase/Smurfy/internal/security"
 )
 
 // AccountListItemDTO is the fast account list payload (ids, names, order, live session).
@@ -214,6 +213,5 @@ func mergeBasicAccountDTO(list AccountListItemDTO, enrich AccountEnrichmentDTO) 
 }
 
 func syncBasicPlatformCounts(platformKey string, accountCount int, ps platform.PlatformSettings) {
-	sc, hot := accountlist.ShortcutCounts(ps.Shortcuts)
-	_ = stats.SyncPlatformCounts(platformKey, accountCount, sc, hot)
+	_, _ = accountlist.ShortcutCounts(ps.Shortcuts)
 }

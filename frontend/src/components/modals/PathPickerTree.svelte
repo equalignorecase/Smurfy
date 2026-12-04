@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount, setContext, tick } from "svelte";
   import { get, writable, type Writable } from "svelte/store";
-  import * as FilesystemService from "../../../bindings/TcNo-Acc-Switcher/filesystemservice";
+  import * as FilesystemService from "../../../bindings/github.com/equalignorecase/Smurfy/filesystemservice";
   import PathPickerNode from "./PathPickerNode.svelte";
   import { normalizeDisplayPath, treeRowKey } from "../../lib/fsPaths";
   import { motionEnabled } from "../../lib/animation";
@@ -33,7 +33,7 @@
   export let selectedPath: string;
   export let dirsOnly = true;
   export let soughtFilename = "";
-  /** Folder-name pattern to highlight, e.g. `TcNo-Acc-Switcher-SteamGuard*`. */
+  /** Folder-name pattern to highlight, e.g. `Smurfy-SteamGuard*`. */
   export let suggestedFolder = "";
   export let onPick: (p: string, entryIsDir: boolean) => void;
 

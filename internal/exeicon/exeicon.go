@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode"
 
-	"TcNo-Acc-Switcher/internal/winutil"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 )
 
 func SafeFolderName(platformKey string) string {

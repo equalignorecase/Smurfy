@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"TcNo-Acc-Switcher/internal/paths"
+	"github.com/equalignorecase/Smurfy/internal/paths"
 )
 
 // The data root resolves once per process, so it is set for the whole package.

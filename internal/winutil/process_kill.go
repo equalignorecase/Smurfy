@@ -13,7 +13,7 @@ import (
 	"time"
 	"unsafe"
 
-	"TcNo-Acc-Switcher/internal/crashlog"
+	"github.com/equalignorecase/Smurfy/internal/crashlog"
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/svc"
 	"golang.org/x/sys/windows/svc/mgr"

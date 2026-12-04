@@ -11,24 +11,21 @@ import (
 	"strings"
 	"time"
 
-	buildinfo "TcNo-Acc-Switcher/build"
-	"TcNo-Acc-Switcher/internal/basic"
-	"TcNo-Acc-Switcher/internal/buildmode"
-	"TcNo-Acc-Switcher/internal/cli"
-	"TcNo-Acc-Switcher/internal/crashlog"
-	"TcNo-Acc-Switcher/internal/ipc"
-	"TcNo-Acc-Switcher/internal/logredact"
-	"TcNo-Acc-Switcher/internal/paths"
-	"TcNo-Acc-Switcher/internal/platform"
-	"TcNo-Acc-Switcher/internal/security"
-	"TcNo-Acc-Switcher/internal/shortcuts"
-	"TcNo-Acc-Switcher/internal/stats"
-	"TcNo-Acc-Switcher/internal/steam"
-	"TcNo-Acc-Switcher/internal/steamguard"
-	"TcNo-Acc-Switcher/internal/tray"
-	"TcNo-Acc-Switcher/internal/updatecheck"
-	"TcNo-Acc-Switcher/internal/updatertheme"
-	"TcNo-Acc-Switcher/internal/winutil"
+	buildinfo "github.com/equalignorecase/Smurfy/build"
+	"github.com/equalignorecase/Smurfy/internal/basic"
+	"github.com/equalignorecase/Smurfy/internal/buildmode"
+	"github.com/equalignorecase/Smurfy/internal/cli"
+	"github.com/equalignorecase/Smurfy/internal/crashlog"
+	"github.com/equalignorecase/Smurfy/internal/ipc"
+	"github.com/equalignorecase/Smurfy/internal/logredact"
+	"github.com/equalignorecase/Smurfy/internal/paths"
+	"github.com/equalignorecase/Smurfy/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/security"
+	"github.com/equalignorecase/Smurfy/internal/shortcuts"
+	"github.com/equalignorecase/Smurfy/internal/tray"
+	"github.com/equalignorecase/Smurfy/internal/updatecheck"
+	"github.com/equalignorecase/Smurfy/internal/updatertheme"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -134,11 +131,6 @@ func RunGUI(params RunGUIParams) {
 	}
 
 	syncProtocolRegistration()
-
-	if err := stats.IncrementLaunchCount(); err != nil {
-		log.Printf("stats launch count: %v", err)
-	}
-	go stats.MustTryUploadDaily(guiSettings.StatsEnabled, guiSettings.StatsShare, guiSettings.OfflineMode)
 
 	wailsLvl := ResolvedLogLevel(parsed)
 	if !parsed.LogLevelSet && wailsLvl < slog.LevelInfo {
@@ -269,31 +261,13 @@ func RunGUI(params RunGUIParams) {
 		SwapBasic: func(platformKey, uniqueID string) error {
 			return disp.BasicSvc.SwapToAccount(platformKey, uniqueID, nil)
 		},
-		SwapSteam: func(steamID64 string, personaState int) error {
-			return disp.SteamSvc.SwapToSteamAccount(steamID64, personaState, nil)
-		},
 	})
 	trayMgr.RegisterCloseHook()
 	tray.SetMenuRefresh(trayMgr.RefreshMenu)
 	if !security.AppLocked() {
 		basic.SyncAllTrayKnownAccounts()
-		steam.SyncTrayKnownAccounts()
 	}
 	trayMgr.Start(params.TrayIconPNG)
-
-	basic.SetLiveAccountIDResolver(func(platformKey string) (string, error) {
-		if strings.EqualFold(strings.TrimSpace(platformKey), "Steam") {
-			return steam.CurrentLiveSteamID64()
-		}
-		return basic.CurrentLiveUniqueID(basic.FlowDeps{PS: params.Dispatch.PlatformSvc}, platformKey)
-	})
-	// Lets the CS2 stats chain prefer the ranks the Steam Guard sweep already
-	// read from Valve, falling through to the public APIs for accounts it has
-	// nothing for. Registered here for the same reason as the resolver above:
-	// internal/basic cannot import internal/steamguard.
-	steamguard.RegisterCS2RankCollector()
-	params.Dispatch.BasicSvc.StartGameStatsProcessMonitor()
-	steam.StartSteamAppListMonitor()
 
 	ctx := wailsApp.Context()
 	go func() {
@@ -378,14 +352,6 @@ func dispatchCLIInGUI(app *application.App, p cli.Parsed, disp *Dispatch) {
 		})
 	}
 	switch p.Kind {
-	case cli.KindSwapSteam:
-		if err := disp.SteamSvc.SwapToSteamAccount(p.SteamID64, p.PersonaState, p.PassthroughLaunchArgs); err != nil {
-			EmitToast("error", "Steam", err.Error(), 0)
-			return
-		}
-		if err := disp.LaunchAfterSwap(p); err != nil {
-			EmitToast("error", "i18n:Button_Launch", err.Error(), 0)
-		}
 	case cli.KindSwapBasic:
 		if err := basic.SwapTo(basic.FlowDeps{PS: disp.PlatformSvc}, p.PlatformKey, p.UniqueID, p.PassthroughLaunchArgs); err != nil {
 			EmitToast("error", "i18n:CLI_Swap", err.Error(), 0)
@@ -398,6 +364,8 @@ func dispatchCLIInGUI(app *application.App, p cli.Parsed, disp *Dispatch) {
 		if err := disp.RunLogout(p); err != nil {
 			EmitToast("error", "i18n:CLI_Logout", err.Error(), 0)
 		}
+	case cli.KindSwapSteam:
+		EmitToast("error", "i18n:CLI_Swap", cli.ErrSteamShortcutUnavailable.Error(), 0)
 	case cli.KindOpenPage:
 		application.InvokeSync(func() {
 			w := app.Window.Current()

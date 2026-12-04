@@ -4,7 +4,7 @@
   import { t } from "../stores/i18n";
   import { pushToast } from "../stores/toast";
   import { formatToastWithError } from "../lib/formatWailsError";
-  import * as PlatformService from "../../bindings/TcNo-Acc-Switcher/internal/platform/platformservice.js";
+  import * as PlatformService from "../../bindings/github.com/equalignorecase/Smurfy/internal/platform/platformservice.js";
   import { offlineMode, setUserOfflineMode } from "../stores/offlineMode";
   import { openConfirm, openPasswordSetupModal, openPrompt } from "../stores/modal";
   import { animationsEnabled, loadAnimationsEnabled, setAnimationsEnabled } from "../stores/animationSettings";
@@ -116,13 +116,6 @@
     get(t)("Settings_CollectStats"),
   );
 
-  const crashReportAutoSubmit = createToggle(
-    () => PlatformService.GetCrashReportAutoSubmit(),
-    (v) => PlatformService.SetCrashReportAutoSubmit(v),
-    get(t)("Settings_CrashReportAutoSubmit"),
-    () => !get(offlineMode),
-  );
-
   const protocol = createToggle(
     () => PlatformService.GetProtocolEnabled(),
     (v) => PlatformService.SetProtocolEnabled(v),
@@ -225,7 +218,6 @@
     statsEnabled.value.set(settings.statsEnabled);
     statsShare.value.set(settings.statsShare);
     prereleaseUpdates.value.set(settings.prereleaseUpdates);
-    crashReportAutoSubmit.value.set(settings.crashReportAutoSubmit);
     minimizeOnSwitch.value.set(settings.minimizeOnSwitch);
     startTrayWithWindows.value.set(settings.startTrayWithWindows);
     startProgramCentered.value.set(settings.startProgramCentered);
@@ -242,7 +234,6 @@
     void statsEnabled.init();
     void statsShare.init();
     void prereleaseUpdates.init();
-    void crashReportAutoSubmit.init();
     void minimizeOnSwitch.init();
     void startProgramCentered.init();
     void animations.init();
@@ -637,13 +628,6 @@
       </div>
     </div>
 
-    <SettingsToggle
-      id="gs-crash-report-auto-submit"
-      checked={$crashReportAutoSubmit.value}
-      disabled={$crashReportAutoSubmit.loading || $offlineMode}
-      label={$t("Settings_CrashReportAutoSubmit")}
-      on:change={() => void crashReportAutoSubmit.toggle()}
-    />
   </div>
 
   <div class="settings-actions">

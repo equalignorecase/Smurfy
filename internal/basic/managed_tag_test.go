@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"TcNo-Acc-Switcher/internal/paths"
-	"TcNo-Acc-Switcher/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/paths"
+	"github.com/equalignorecase/Smurfy/internal/platform"
 )
 
 const managedTagPlatform = "Steam"

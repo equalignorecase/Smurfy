@@ -8,10 +8,10 @@ import (
 	"regexp"
 	"strings"
 
-	"TcNo-Acc-Switcher/internal/cli"
-	"TcNo-Acc-Switcher/internal/paths"
-	"TcNo-Acc-Switcher/internal/profileimage"
-	"TcNo-Acc-Switcher/internal/winutil"
+	"github.com/equalignorecase/Smurfy/internal/cli"
+	"github.com/equalignorecase/Smurfy/internal/paths"
+	"github.com/equalignorecase/Smurfy/internal/profileimage"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 )
 
 var steamRungameIDRE = regexp.MustCompile(`(?i)steam://rungameid/(\d+)`)

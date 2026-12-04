@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"TcNo-Acc-Switcher/internal/cli"
-	"TcNo-Acc-Switcher/internal/paths"
-	"TcNo-Acc-Switcher/internal/profileimage"
-	"TcNo-Acc-Switcher/internal/winutil"
+	"github.com/equalignorecase/Smurfy/internal/cli"
+	"github.com/equalignorecase/Smurfy/internal/paths"
+	"github.com/equalignorecase/Smurfy/internal/profileimage"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 )
 
 // CreateAccountShortcut builds a Desktop .lnk; for Steam, stateSuffix is persona argv index and stateTitle is an optional filename segment.
@@ -94,7 +94,7 @@ func shortcutFilenameFallback(platformKey, uniqueID, accountLogin string) string
 	if s := shellShortcutStem(uniqueID); s != "" && !isDegenerateShortcutBasename(s) {
 		return sanitizeShortcutFileName(s)
 	}
-	return "TcNoShortcut"
+	return "SmurfyShortcut"
 }
 
 func shellShortcutStem(s string) string {
@@ -175,7 +175,7 @@ func steamPersonaStateFileLabel(numeric string) string {
 func sanitizeShortcutFileName(name string) string {
 	out := paths.ShellShortcutBaseName(name, 180)
 	if out == "" {
-		return "TcNoShortcut"
+		return "SmurfyShortcut"
 	}
 	return out
 }

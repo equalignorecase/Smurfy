@@ -1,7 +1,7 @@
 package main
 
 import (
-	"TcNo-Acc-Switcher/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/platform"
 
 	_ "embed"
 )

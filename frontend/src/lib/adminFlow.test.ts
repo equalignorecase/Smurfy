@@ -6,7 +6,7 @@ vi.mock("./formatWailsError", () => ({
   formatToastWithError: vi.fn(),
 }));
 
-vi.mock("../../bindings/TcNo-Acc-Switcher/internal/platform/platformservice.js", () => ({
+vi.mock("../../bindings/github.com/equalignorecase/Smurfy/internal/platform/platformservice.js", () => ({
   CheckAdminForPlatform: vi.fn(),
   RestartAsAdmin: vi.fn(),
 }));

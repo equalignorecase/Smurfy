@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"TcNo-Acc-Switcher/internal/actionlog"
+	"github.com/equalignorecase/Smurfy/internal/actionlog"
 )
 
 const (

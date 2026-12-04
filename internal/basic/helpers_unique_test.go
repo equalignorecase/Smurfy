@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"TcNo-Acc-Switcher/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/platform"
 )
 
 func TestIsREG(t *testing.T) {

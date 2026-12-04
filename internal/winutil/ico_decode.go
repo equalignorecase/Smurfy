@@ -12,7 +12,7 @@ import (
 	"path/filepath"
 	"unicode/utf8"
 
-	"TcNo-Acc-Switcher/internal/pixelconv"
+	"github.com/equalignorecase/Smurfy/internal/pixelconv"
 
 	"golang.org/x/text/encoding/charmap"
 )

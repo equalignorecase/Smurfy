@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"TcNo-Acc-Switcher/internal/crashlog"
-	"TcNo-Acc-Switcher/internal/settingsfile"
-	"TcNo-Acc-Switcher/internal/winutil"
+	"github.com/equalignorecase/Smurfy/internal/crashlog"
+	"github.com/equalignorecase/Smurfy/internal/settingsfile"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 )

@@ -1,5 +1,5 @@
 import { derived, writable } from "svelte/store";
-import * as PlatformService from "../../bindings/TcNo-Acc-Switcher/internal/platform/platformservice.js";
+import * as PlatformService from "../../bindings/github.com/equalignorecase/Smurfy/internal/platform/platformservice.js";
 
 const STORAGE_KEY = "language";
 
@@ -68,7 +68,7 @@ function localeIsRtl(code: string): boolean {
 
 function resolveLocale(wanted: string | null) {
   if (wanted && availableLocales.includes(wanted)) return wanted;
-  // Match language family when region differs (e.g. en-GB → en-US, ru → ru-RU).
+  // Match the language family when the region differs, such as en-GB and en-US.
   if (wanted) {
     const primary = wanted.replace(/_/g, "-").split("-")[0]?.toLowerCase();
     if (primary) {

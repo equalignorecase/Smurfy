@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"TcNo-Acc-Switcher/internal/paths"
-	"TcNo-Acc-Switcher/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/paths"
+	"github.com/equalignorecase/Smurfy/internal/platform"
 )
 
 // flowTestEnv scaffolds a temp exeDir + install dir for integration tests.

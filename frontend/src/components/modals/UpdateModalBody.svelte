@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as PlatformService from "../../../bindings/TcNo-Acc-Switcher/internal/platform/platformservice.js";
+  import * as PlatformService from "../../../bindings/github.com/equalignorecase/Smurfy/internal/platform/platformservice.js";
   import { formatToastWithError } from "../../lib/formatWailsError";
   import { openExternalUrl } from "../../lib/openExternalUrl";
   import { renderReleaseNotes } from "../../lib/releaseNotes";

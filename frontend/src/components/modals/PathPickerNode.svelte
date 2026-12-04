@@ -1,5 +1,5 @@
 <script lang="ts">
-  import * as FilesystemService from "../../../bindings/TcNo-Acc-Switcher/filesystemservice";
+  import * as FilesystemService from "../../../bindings/github.com/equalignorecase/Smurfy/filesystemservice";
   import {
     normalizeDisplayPath,
     sameFsPath,
@@ -37,7 +37,7 @@
   export let selectedPath: string;
   export let dirsOnly = true;
   export let soughtFilename = "";
-  /** Folder-name pattern to highlight, e.g. `TcNo-Acc-Switcher-SteamGuard*`. */
+  /** Folder-name pattern to highlight, e.g. `Smurfy-SteamGuard*`. */
   export let suggestedFolder = "";
   export let isDir = true;
   export let onPick: (p: string, entryIsDir: boolean) => void;

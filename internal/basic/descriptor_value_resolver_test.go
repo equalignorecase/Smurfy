@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"TcNo-Acc-Switcher/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/platform"
 
 	_ "modernc.org/sqlite"
 )

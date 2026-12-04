@@ -8,21 +8,18 @@ import (
 	"sync"
 	"time"
 
-	"TcNo-Acc-Switcher/internal/accountlist"
-	"TcNo-Acc-Switcher/internal/paths"
-	"TcNo-Acc-Switcher/internal/platform"
-	"TcNo-Acc-Switcher/internal/profileimage"
-	"TcNo-Acc-Switcher/internal/security"
-	"TcNo-Acc-Switcher/internal/stats"
-	"TcNo-Acc-Switcher/internal/tray"
-	"TcNo-Acc-Switcher/internal/winutil"
+	"github.com/equalignorecase/Smurfy/internal/accountlist"
+	"github.com/equalignorecase/Smurfy/internal/paths"
+	"github.com/equalignorecase/Smurfy/internal/platform"
+	"github.com/equalignorecase/Smurfy/internal/profileimage"
+	"github.com/equalignorecase/Smurfy/internal/security"
+	"github.com/equalignorecase/Smurfy/internal/tray"
+	"github.com/equalignorecase/Smurfy/internal/winutil"
 )
 
 type BasicService struct {
-	mu                      sync.Mutex
-	PS                      *platform.PlatformService
-	gameStatsActiveMu       sync.RWMutex
-	gameStatsActivePlatform string
+	mu sync.Mutex
+	PS *platform.PlatformService
 
 	imgRefreshCooldown  *perPlatformCooldown
 	imgRefreshCoalescer *perPlatformCoalescer
@@ -389,15 +386,13 @@ func (b *BasicService) AddTagToAccount(platformKey, uniqueID, tagID string) erro
 		if err := writeIdsFile(platformKey, f); err != nil {
 			return err
 		}
-		_ = stats.SyncPlatformTagCounts(platformKey, len(f.Tags), countTaggedAccounts(f))
-		return nil
+			return nil
 	}
 	f.AccountTags[uniqueID] = append(cur, tagID)
 	clearAccountTagExpiry(&f, uniqueID, tagID)
 	if err := writeIdsFile(platformKey, f); err != nil {
 		return err
 	}
-	_ = stats.SyncPlatformTagCounts(platformKey, len(f.Tags), countTaggedAccounts(f))
 	return nil
 }
 
@@ -475,7 +470,6 @@ func (b *BasicService) AddTagToAccounts(platformKey string, uniqueIDs []string, 
 	if err := writeIdsFile(platformKey, f); err != nil {
 		return zero, err
 	}
-	_ = stats.SyncPlatformTagCounts(platformKey, len(f.Tags), countTaggedAccounts(f))
 	return TagDefinitionDTO{
 		ID:        tagID,
 		Name:      strings.TrimSpace(tag.Name),
@@ -505,7 +499,6 @@ func (b *BasicService) ClearAccountTags(platformKey string) error {
 	if err := writeIdsFile(platformKey, f); err != nil {
 		return err
 	}
-	_ = stats.SyncPlatformTagCounts(platformKey, len(f.Tags), countTaggedAccounts(f))
 	return nil
 }
 
@@ -547,7 +540,6 @@ func (b *BasicService) RemoveTagFromAccount(platformKey, uniqueID, tagID string)
 	if err := writeIdsFile(platformKey, f); err != nil {
 		return err
 	}
-	_ = stats.SyncPlatformTagCounts(platformKey, len(f.Tags), countTaggedAccounts(f))
 	return nil
 }
 
@@ -588,7 +580,6 @@ func (b *BasicService) CreateTagAndAddToAccount(platformKey, uniqueID, name stri
 	if err := writeIdsFile(platformKey, f); err != nil {
 		return zero, err
 	}
-	_ = stats.SyncPlatformTagCounts(platformKey, len(f.Tags), countTaggedAccounts(f))
 	return TagDefinitionDTO{ID: id, Name: name, Color: color}, nil
 }
 
@@ -627,7 +618,6 @@ func (b *BasicService) RemoveTagFromAllAccounts(platformKey, tagID string) error
 	if err := writeIdsFile(platformKey, f); err != nil {
 		return err
 	}
-	_ = stats.SyncPlatformTagCounts(platformKey, len(f.Tags), countTaggedAccounts(f))
 	return nil
 }
 
@@ -674,7 +664,6 @@ func (b *BasicService) PruneExpiredTags(platformKey string) (bool, error) {
 	if err := writeIdsFile(platformKey, f); err != nil {
 		return false, err
 	}
-	_ = stats.SyncPlatformTagCounts(platformKey, len(f.Tags), countTaggedAccounts(f))
 	return true, nil
 }
 
@@ -730,7 +719,6 @@ func (b *BasicService) ApplySpecialTag(platformKey, uniqueID, specialID string) 
 	if err := writeIdsFile(platformKey, f); err != nil {
 		return zero, err
 	}
-	_ = stats.SyncPlatformTagCounts(platformKey, len(f.Tags), countTaggedAccounts(f))
 	return TagDefinitionDTO{
 		ID:        tagID,
 		Name:      strings.TrimSpace(tag.Name),

@@ -6,7 +6,7 @@ const platformService = vi.hoisted(() => ({
   SetAnimationsEnabled: vi.fn(),
 }));
 
-vi.mock("../../bindings/TcNo-Acc-Switcher/internal/platform/platformservice.js", () => platformService);
+vi.mock("../../bindings/github.com/equalignorecase/Smurfy/internal/platform/platformservice.js", () => platformService);
 
 import { animationsEnabled, setAnimationsEnabled } from "./animationSettings";
 

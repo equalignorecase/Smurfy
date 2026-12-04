@@ -2,8 +2,8 @@
 set -e
 
 # Build configuration
-APP_NAME="tcno-acc-switcher.exe"
-BUNDLE_ID="com.example.tcnoaccswitcher"
+APP_NAME="Smurfy"
+BUNDLE_ID="com.equalignorecase.smurfy"
 VERSION="0.1.0"
 BUILD_NUMBER="0.1.0"
 BUILD_DIR="build/ios"

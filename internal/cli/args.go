@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/url"
@@ -36,7 +37,7 @@ type Parsed struct {
 	LogoutPlatform        string   // optional filter for logout
 	LogoutAccount         string   // optional id for logout (reserved)
 	OpenPage              string   // platform name for GUI route
-	PassthroughLaunchArgs []string // forwarded to the target platform exe (not TcNo flags)
+	PassthroughLaunchArgs []string // forwarded to the target platform exe
 	RunShortcutFile       string   // basename of .lnk/.url; used with swap to launch from cache / fallback
 	RunAppID              string   // numeric Steam app id; Steam + +s only, launches steam://rungameid/
 	StartInTray           bool     // -tray: start GUI with main window hidden
@@ -56,6 +57,8 @@ type Parsed struct {
 
 const steamPlatformName = "Steam"
 
+var ErrSteamShortcutUnavailable = errors.New("Steam shortcuts are unavailable in this build")
+
 // EffectiveSlogLevel returns the slog level for app and Wails logging.
 func (p Parsed) EffectiveSlogLevel() slog.Level {
 	if p.LogLevelSet {
@@ -67,19 +70,32 @@ func (p Parsed) EffectiveSlogLevel() slog.Level {
 	return slog.LevelInfo
 }
 
-// NormalizeProtocolArg strips tcno:// and returns the payload path (e.g. "s:765...").
+// NormalizeProtocolArg strips the current or legacy URL scheme from a command.
 func NormalizeProtocolArg(s string) string {
 	s = strings.TrimSpace(s)
-	low := strings.ToLower(s)
-	if strings.HasPrefix(low, "tcno://") {
-		s = s[len("tcno://"):]
-	} else if strings.HasPrefix(low, "tcno:") && len(s) > 5 && s[5] == '/' {
-		s = s[5:]
-		if strings.HasPrefix(s, "//") {
-			s = s[2:]
+	scheme, payload, found := strings.Cut(s, ":")
+	if found && strings.HasPrefix(payload, "/") && (strings.EqualFold(scheme, "smurfy") || strings.EqualFold(scheme, "tcno")) {
+		return strings.TrimSpace(strings.TrimPrefix(payload, "//"))
+	}
+	return s
+}
+
+// RejectRetiredSteamShortcuts checks legacy shortcut targets before their
+// arguments can be forwarded to a running process.
+func RejectRetiredSteamShortcuts(argv []string) error {
+	for _, raw := range argv {
+		raw = strings.TrimSpace(raw)
+		arg := NormalizeProtocolArg(raw)
+		if arg == raw && !strings.HasPrefix(arg, "+") {
+			continue
+		}
+		command, _, found := strings.Cut(strings.TrimPrefix(strings.TrimLeft(arg, "/"), "+"), ":")
+		command = strings.TrimSpace(command)
+		if found && (strings.EqualFold(command, "s") || strings.EqualFold(command, steamPlatformName)) {
+			return ErrSteamShortcutUnavailable
 		}
 	}
-	return strings.TrimSpace(s)
+	return nil
 }
 
 // Parse inspects argv (typically os.Args[1:]) with optional platform index from LoadPlatformIndex.
@@ -97,9 +113,7 @@ func Parse(argv []string, idx *PlatformIndex) (Parsed, error) {
 		if a == "" {
 			continue
 		}
-		if strings.Contains(a, "://") || strings.HasPrefix(strings.ToLower(a), "tcno:") {
-			a = NormalizeProtocolArg(a)
-		}
+		a = NormalizeProtocolArg(a)
 		expanded = append(expanded, a)
 	}
 
@@ -475,6 +489,9 @@ func parsePlusToken(a string, idx *PlatformIndex) (Parsed, error) {
 	}
 
 	if prefix == "s" {
+		if idx == nil || idx.Names[strings.ToLower(steamPlatformName)] == "" {
+			return Parsed{}, ErrSteamShortcutUnavailable
+		}
 		return parseSteamSwap(val)
 	}
 
@@ -604,6 +621,22 @@ func (p Parsed) IsListCommand() bool {
 // spawns it elevated and waits: taking the mutex would deadlock the pair.
 func (p Parsed) RunsBeforeSingleton() bool {
 	return p.IsListCommand() || p.Kind == KindCleanLegacyInstall
+}
+
+// MayRunWithoutSingleton identifies standalone commands before loading the
+// platform catalog. Parse still validates every argument afterward.
+func MayRunWithoutSingleton(argv []string) bool {
+	for _, raw := range argv {
+		arg := strings.ToLower(NormalizeProtocolArg(raw))
+		switch arg {
+		case "-h", "--help", "help", "/?", "--clean-legacy-install", "-clean-legacy-install":
+			return true
+		}
+		if _, ok := parseListAccountsFlag(arg); ok || parseListPlatformsFlag(arg) {
+			return true
+		}
+	}
+	return false
 }
 
 // RouteJSONForOpenPage returns a JSON string for the Wails "navigate" event payload.

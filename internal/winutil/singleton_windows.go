@@ -8,6 +8,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
+// Keep the Windows mutex shared with prior releases during upgrades.
 const singletonMutexName = "TcNo-Acc-Switcher-Singleton"
 
 // TryAcquireSingleton creates the global mutex; returns release func if this process was first.

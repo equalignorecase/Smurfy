@@ -7,12 +7,13 @@ import (
 	"strings"
 	"sync"
 
-	"TcNo-Acc-Switcher/internal/settingsfile"
+	"github.com/equalignorecase/Smurfy/internal/settingsfile"
 )
 
 const (
 	settingsFileName         = settingsfile.FileName
 	defaultPrereleaseUpdates = true
+	defaultUILanguage        = "en-US"
 )
 
 // AppSettings is stored as indented JSON in the user data folder (default locations) or next to the executable when user data is custom.
@@ -44,10 +45,10 @@ type AppSettings struct {
 
 	PlatformsJSONPath string `json:"platformsJsonPath,omitempty"`
 
-	// UserDataPath is the absolute path to the V-Shift user data folder.
+	// UserDataPath is the absolute path to the Smurfy user data folder.
 	UserDataPath string `json:"userDataPath,omitempty"`
 
-	// ProtocolEnabled registers the tcno:// URL scheme on Windows when true.
+	// ProtocolEnabled registers the smurfy:// URL scheme on Windows when true.
 	ProtocolEnabled bool `json:"protocolEnabled,omitempty"`
 
 	// OfflineMode blocks outbound HTTP (avatars, Steam APIs, etc.) when true.
@@ -128,7 +129,7 @@ type AppBackgroundInfo struct {
 func defaultSettings() AppSettings {
 	return AppSettings{
 		Version:                  1,
-		Language:                 "en-US",
+		Language:                 defaultUILanguage,
 		PlatformExePaths:         map[string]string{},
 		PlatformOrder:            nil,
 		DisabledPlatforms:        nil,
@@ -144,28 +145,9 @@ func defaultSettings() AppSettings {
 	}
 }
 
-// sanitizeLanguage keeps only shipped UI locales (English and Russian).
-// Other saved codes (legacy Crowdin locales) fall back to en-US; ru-* maps to ru-RU.
-func sanitizeLanguage(code string) string {
-	normalized := strings.ReplaceAll(strings.TrimSpace(code), "_", "-")
-	if normalized == "" {
-		return "en-US"
-	}
-	switch strings.ToLower(normalized) {
-	case "en-us", "en":
-		return "en-US"
-	case "ru-ru", "ru":
-		return "ru-RU"
-	}
-	primary := strings.ToLower(strings.SplitN(normalized, "-", 2)[0])
-	switch primary {
-	case "en":
-		return "en-US"
-	case "ru":
-		return "ru-RU"
-	default:
-		return "en-US"
-	}
+// Older settings can contain a locale that this release no longer ships.
+func sanitizeLanguage(_ string) string {
+	return defaultUILanguage
 }
 
 func normalizeAppSettingsDefaults(s *AppSettings, raw map[string]json.RawMessage) {
@@ -221,12 +203,12 @@ func resolveSettingsSavePath(exeDir string, s AppSettings) (string, error) {
 	return filepath.Join(filepath.Clean(exeDir), settingsFileName), nil
 }
 
-// LoadAppSettings reads V-Shift.settings.json from the resolved location.
+// LoadAppSettings reads Smurfy.settings.json from the resolved location.
 func LoadAppSettings(exeDir string) (AppSettings, error) {
 	return loadSettings(exeDir)
 }
 
-// SaveAppSettings writes V-Shift.settings.json atomically.
+// SaveAppSettings writes Smurfy.settings.json atomically.
 func SaveAppSettings(exeDir string, s AppSettings) error {
 	return saveSettingsAtomic(exeDir, s)
 }
@@ -270,15 +252,21 @@ func loadSettingsFromDiskAt(exeDir string) (AppSettings, string, error) {
 		return AppSettings{}, "", err
 	}
 	normalizeAppSettingsDefaults(&s, raw)
-	if remapped := settingsfile.RemapLegacyUserDataPath(s.UserDataPath, exeDir); remapped != s.UserDataPath {
-		s.UserDataPath = remapped
+	s.UserDataPath = settingsfile.RemapLegacyUserDataPath(s.UserDataPath)
+	platformsPath := s.PlatformsJSONPath
+	s.PlatformsJSONPath = settingsfile.RemapLegacyDataFile(platformsPath, exeDir)
+	if s.UserDataPath == "" {
+		dir := filepath.Dir(path)
+		if !strings.EqualFold(filepath.Base(dir), settingsfile.UserDataDirName) && settingsfile.IsDefaultUserDataDir(dir, exeDir) {
+			s.UserDataPath = dir
+		}
 	}
 
 	savePath, err := resolveSettingsSavePath(exeDir, s)
 	if err != nil {
 		return AppSettings{}, "", err
 	}
-	needsRewrite := savePath != path || remappedUserDataPathChanged(data, s.UserDataPath)
+	needsRewrite := savePath != path || s.PlatformsJSONPath != platformsPath || remappedUserDataPathChanged(data, s.UserDataPath)
 	if needsRewrite {
 		encoded, err := json.MarshalIndent(s, "", "  ")
 		if err != nil {
