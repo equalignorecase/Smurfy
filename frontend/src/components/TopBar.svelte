@@ -66,19 +66,7 @@
 <header class="topbar" style="--wails-draggable: drag;">
   <div class="topbar__left">
     <div class="topbar__brand" aria-label="Smurfy">
-      <svg class="topbar__logo" viewBox="0 0 64 64" aria-hidden="true">
-        <defs>
-          <linearGradient id="smurfy-mark-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#ff4655" />
-            <stop offset="100%" stop-color="#b91c1c" />
-          </linearGradient>
-        </defs>
-        <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#smurfy-mark-grad)" />
-        <path
-          d="M19 20h10l7 16 7-16h10L39 46h-6L19 20z"
-          fill="#ffffff"
-        />
-      </svg>
+      <img class="topbar__logo" src="/img/smurfy-logo.png" alt="Smurfy" width="26" height="26" draggable="false" />
       <span class="topbar__title">Smurfy</span>
     </div>
 
@@ -306,9 +294,9 @@
   }
 
   .topbar__search {
-    flex: 1 1 220px;
-    max-width: 340px;
-    min-width: 150px;
+    flex: 1 1 150px;
+    max-width: 260px;
+    min-width: 120px;
     position: relative;
     display: flex;
     align-items: center;
@@ -414,6 +402,8 @@
       width: 15px;
       height: 15px;
       flex-shrink: 0;
+      fill: none !important;
+      stroke: currentColor;
     }
 
     &:disabled {
@@ -460,6 +450,8 @@
     svg {
       width: 17px;
       height: 17px;
+      fill: none !important;
+      stroke: currentColor;
     }
 
     &:hover,
@@ -537,13 +529,16 @@
     }
   }
 
-  @media (max-width: 820px) {
+  @media (max-width: 640px) {
     .tb-btn span {
       display: none;
     }
     .tb-btn {
       padding: 0 10px;
     }
+  }
+
+  @media (max-width: 860px) {
     .topbar__kbd {
       display: none;
     }
