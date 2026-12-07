@@ -1113,5 +1113,7 @@
   "Toast_Saved": "Saved.",
   "Toast_Failed": "Action failed",
   "Modal_Title_ResetSettings": "Reset Riot Settings",
-  "Modal_Body_ResetSettings": "Reset all Riot Client settings to their default values?"
+  "Modal_Body_ResetSettings": "Reset all Riot Client settings to their default values?",
+  "Avatar_ColorSection": "Color initials avatar",
+  "Avatar_RandomizeColor": "Randomize color"
 }

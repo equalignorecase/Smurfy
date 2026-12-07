@@ -62,7 +62,7 @@
   "Settings_ForgetAccountEnabled": "เปิดใช้ปุ่มลบบัญชีในเมนูคลิกขวา",
   "Settings_ShowShortNotes": "แสดงโน้ตย่อบนการ์ดบัญชี",
   "Status_CheckingUpdates": "กำลังตรวจสอบ...",
-  "Status_StartingPlatform": "กำลังเปิด {platform}...",
+  "Status_StartingPlatform": "กำลังเปิด {platform}…",
   "Security_AppLockDescription": "ตั้งรหัสผ่านสำหรับล็อกแอป Smurfy เพื่อปกป้องบัญชี Riot ที่บันทึกไว้ในเครื่อง",
   "Security_SetPassword": "ตั้งรหัสผ่านล็อกแอป",
   "Security_ChangePassword": "เปลี่ยนรหัสผ่าน",
@@ -106,5 +106,10 @@
   "Toast_FailedUpdateCheck": "ตรวจหาอัปเดตไม่สำเร็จ",
   "Toast_AccountSaved": "บันทึกบัญชีเรียบร้อยแล้ว",
   "Modal_SaveCurrent_Title": "บันทึกบัญชีปัจจุบัน",
-  "Modal_SaveCurrent_Body": "ตั้งชื่อสำหรับบัญชี Riot ที่ล็อกอินอยู่ในตอนนี้"
+  "Modal_SaveCurrent_Body": "ตั้งชื่อสำหรับบัญชี Riot ที่ล็อกอินอยู่ในตอนนี้",
+  "Status_ClosingPlatform": "กำลังปิด {platform}…",
+  "Status_WaitingForClose": "กำลังรอปิดโปรแกรม ({timeout}/{timeLimit})…",
+  "Status_WaitingForMultipleClose": "กำลังรอปิดโปรแกรม ({timeout}/{timeLimit})…",
+  "Avatar_ColorSection": "อวตารสีประจำบัญชี",
+  "Avatar_RandomizeColor": "สุ่มสีใหม่"
 }

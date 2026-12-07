@@ -1254,6 +1254,7 @@
     </div>
     <AccountImagePickOverlay
       bind:open={imagePick.open}
+      accountId={imagePick.rowId}
       accountDisplayName={imagePick.displayName}
       showRemoveButton={imagePick.manual}
       onClose={closeImagePick}

@@ -3,6 +3,11 @@
   import { t } from "../stores/i18n";
   import type { TagDefRow } from "../lib/accountTagsContext";
   import type { AccountViewMode } from "../stores/workspaceUi";
+  import {
+    avatarColorOverrides,
+    getAvatarInitials,
+    resolveAvatarPalette,
+  } from "../lib/avatarColors";
 
   export let id: string;
   export let displayName: string;
@@ -26,7 +31,9 @@
 
   let imgFailed = false;
   $: if (imageUrl) imgFailed = false;
-  $: resolvedImg = !imgFailed && imageUrl ? imageUrl : fallbackUrl;
+  $: hasCustomImg = !imgFailed && Boolean(imageUrl) && imageUrl !== fallbackUrl && !imageUrl.startsWith(fallbackUrl + "?");
+  $: avatarPalette = resolveAvatarPalette(id, displayName, $avatarColorOverrides);
+  $: avatarInitials = getAvatarInitials(displayName);
 
   function onMenuButtonClick(e: MouseEvent) {
     e.stopPropagation();
@@ -61,14 +68,24 @@
   }}
 >
   <div class="acc-card__avatar-wrap">
-    <img
-      class="acc-card__avatar"
-      src={resolvedImg}
-      alt={displayName}
-      loading="lazy"
-      draggable="false"
-      on:error={() => (imgFailed = true)}
-    />
+    {#if hasCustomImg}
+      <img
+        class="acc-card__avatar"
+        src={imageUrl}
+        alt={displayName}
+        loading="lazy"
+        draggable="false"
+        on:error={() => (imgFailed = true)}
+      />
+    {:else}
+      <div
+        class="acc-card__avatar acc-card__avatar--initials"
+        style="background: {avatarPalette.bg};"
+        aria-hidden="true"
+      >
+        {avatarInitials}
+      </div>
+    {/if}
     {#if isLive}
       <span class="acc-card__live-dot" title={$t("Badge_ActiveSession")} aria-label={$t("Badge_ActiveSession")}></span>
     {/if}
@@ -218,6 +235,17 @@
     display: block;
     background: var(--bg-canvas);
     border: 1px solid var(--border-subtle);
+  }
+
+  .acc-card__avatar--initials {
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    border-color: rgba(255, 255, 255, 0.14);
   }
 
   .acc-card__live-dot {

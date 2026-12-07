@@ -70,8 +70,8 @@ func main() {
 		log.Fatal(err)
 	}
 	vi := version.Info{}
-	vi.SetFileVersion("0.1.2.0")
-	vi.SetProductVersion("0.1.2.0")
+	vi.SetFileVersion("0.1.3.0")
+	vi.SetProductVersion("0.1.3.0")
 	vi.Set(0x0409, version.ProductName, "Smurfy Setup")
 	vi.Set(0x0409, version.FileDescription, "Smurfy Installer")
 	vi.Set(0x0409, version.OriginalFilename, "Smurfy-Setup.exe")

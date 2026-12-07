@@ -141,9 +141,23 @@
       pushToast({ type, message: msg, duration: payload.duration ?? 5000 });
     });
 
+    const resolveI18nStatus = (raw: string): string => {
+      if (!raw.startsWith("i18n:")) return raw;
+      const parts = raw.slice(5).split("\x1f");
+      const key = parts[0] ?? "";
+      const tr = get(t);
+      if (parts.length === 1) return tr(key);
+      if (parts.length === 2) return tr(key, { platform: parts[1] });
+      const vars: Record<string, string> = {};
+      for (let i = 1; i + 1 < parts.length; i += 2) {
+        vars[parts[i]] = parts[i + 1];
+      }
+      return tr(key, vars);
+    };
+
     const offActionStatus = Events.On("action-bar-status", (ev) => {
       const raw = typeof ev.data === "string" ? ev.data : "";
-      actionBarStatus.set(raw);
+      actionBarStatus.set(resolveI18nStatus(raw));
     });
 
     const offUserDataMove = Events.On("user-data-move-progress", (ev) => {

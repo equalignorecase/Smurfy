@@ -14,8 +14,21 @@
   let searchEl: HTMLInputElement | null = null;
   let shortcutsAnchor: HTMLDivElement | null = null;
 
+  function decodeStatus(raw: string, tr: (k: string, vars?: Record<string, string>) => string): string {
+    if (!raw.startsWith("i18n:")) return raw;
+    const parts = raw.slice(5).split("\x1f");
+    const key = parts[0] ?? "";
+    if (parts.length === 1) return tr(key);
+    if (parts.length === 2) return tr(key, { platform: parts[1] });
+    const vars: Record<string, string> = {};
+    for (let i = 1; i + 1 < parts.length; i += 2) {
+      vars[parts[i]] = parts[i + 1];
+    }
+    return tr(key, vars);
+  }
+
   $: isActionBusy = $platformActionBusy.busy;
-  $: statusText = $actionBarStatus;
+  $: statusText = decodeStatus($actionBarStatus, $t);
 
   const common = Events.Types.Common;
 
