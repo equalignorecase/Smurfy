@@ -69,15 +69,6 @@
       <img class="topbar__logo" src="/img/smurfy-logo.png" alt="Smurfy" width="26" height="26" draggable="false" />
       <span class="topbar__title">Smurfy</span>
     </div>
-
-    {#if statusText}
-      <span class="topbar__status" role="status" aria-live="polite">
-        {#if isActionBusy}
-          <span class="topbar__spinner" aria-hidden="true"></span>
-        {/if}
-        <span class="topbar__status-text">{statusText}</span>
-      </span>
-    {/if}
   </div>
 
   <div class="topbar__search" style="--wails-draggable: no-drag;">
@@ -220,6 +211,13 @@
   </div>
 </header>
 
+{#if isActionBusy && statusText}
+  <div class="floating-status" role="status" aria-live="polite">
+    <span class="floating-status__spinner" aria-hidden="true"></span>
+    <span class="floating-status__text">{statusText}</span>
+  </div>
+{/if}
+
 <style lang="scss">
   .topbar {
     height: var(--topbar-height);
@@ -263,29 +261,36 @@
     color: var(--text-primary);
   }
 
-  .topbar__status {
+  .floating-status {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 90;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    max-width: 200px;
-    padding: 3px 10px;
+    gap: 8px;
+    max-width: min(420px, 88vw);
+    padding: 8px 16px;
     border-radius: var(--radius-pill);
-    background: var(--accent-soft);
+    background: var(--bg-surface-elevated);
     border: 1px solid var(--accent-border);
+    box-shadow: var(--shadow-popover);
     color: var(--text-primary);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     font-weight: 500;
+    pointer-events: none;
   }
 
-  .topbar__status-text {
+  .floating-status__text {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .topbar__spinner {
-    width: 11px;
-    height: 11px;
+  .floating-status__spinner {
+    width: 13px;
+    height: 13px;
     border-radius: 50%;
     border: 2px solid rgba(255, 255, 255, 0.25);
     border-top-color: var(--accent);

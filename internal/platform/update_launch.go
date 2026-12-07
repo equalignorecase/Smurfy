@@ -283,6 +283,12 @@ func tryWailsUpdateCheck(ctx context.Context) (string, bool) {
 		return "up-to-date", true
 	}
 	emitAppUpdateAvailable(wailsReleaseMessage(rel))
+	go func() {
+		defer crashlog.Capture()
+		if err := app.Updater.CheckAndInstall(app.Context()); err != nil {
+			app.Logger.Warn("update: manual install", "error", err)
+		}
+	}()
 	return "available", true
 }
 

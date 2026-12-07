@@ -93,5 +93,18 @@
   "Modal_WhatsNew_Item5": "ตัดโค้ด Steam, สถิติเกม และระบบส่งข้อมูลออกภายนอกทั้งหมด",
   "Modal_WhatsNew_Item6": "รองรับอัปเดตอัตโนมัติผ่าน GitHub Releases (equalignorecase/Smurfy)",
   "Forget": "ลบบัญชี",
-  "Prompt_ForgetAccount": "<p>ต้องการลบบัญชีนี้ออกจากรายการของ Smurfy หรือไม่? บัญชี Riot ของคุณจะไม่ถูกลบ แค่เอาออกจากรายการในเครื่องนี้เท่านั้น</p>"
+  "Prompt_ForgetAccount": "<p>ต้องการลบบัญชีนี้ออกจากรายการของ Smurfy หรือไม่? บัญชี Riot ของคุณจะไม่ถูกลบ แค่เอาออกจากรายการในเครื่องนี้เท่านั้น</p>",
+  "Status_ActionBar_PreparingSave": "กำลังเตรียมบันทึกบัญชี…",
+  "Status_ActionBar_Saving": "กำลังบันทึกบัญชี…",
+  "Status_ActionBar_Switching": "กำลังสลับบัญชี…",
+  "Status_ActionBar_Closing": "กำลังปิด Riot Client…",
+  "Status_ActionBar_AddingNew": "กำลังเปิด Riot Client เพื่อเพิ่มบัญชีใหม่…",
+  "Status_SelectedAccount": "เลือกบัญชี: {name}",
+  "Update": "มีเวอร์ชันใหม่พร้อมอัปเดต! กำลังเปิดหน้าต่างอัปเดต…",
+  "Updater_Checking": "กำลังตรวจหาอัปเดต",
+  "Toast_UpToDate": "คุณใช้เวอร์ชันล่าสุดอยู่แล้ว",
+  "Toast_FailedUpdateCheck": "ตรวจหาอัปเดตไม่สำเร็จ",
+  "Toast_AccountSaved": "บันทึกบัญชีเรียบร้อยแล้ว",
+  "Modal_SaveCurrent_Title": "บันทึกบัญชีปัจจุบัน",
+  "Modal_SaveCurrent_Body": "ตั้งชื่อสำหรับบัญชี Riot ที่ล็อกอินอยู่ในตอนนี้"
 }

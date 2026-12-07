@@ -2,6 +2,7 @@ import { get } from "svelte/store";
 import * as PlatformService from "../../bindings/github.com/equalignorecase/Smurfy/internal/platform/platformservice.js";
 import { t } from "../stores/i18n";
 import { pushToast } from "../stores/toast";
+import { closeSettingsDrawer } from "../stores/settingsDrawer";
 import { formatToastWithError } from "./formatWailsError";
 
 let checking = false;
@@ -36,6 +37,13 @@ export async function checkForUpdatesManually(): Promise<void> {
       pushToast({
         type: "success",
         message: get(t)("Toast_UpToDate"),
+        duration: 5000,
+      });
+    } else if (result === "available") {
+      closeSettingsDrawer();
+      pushToast({
+        type: "info",
+        message: get(t)("Update"),
         duration: 5000,
       });
     }
