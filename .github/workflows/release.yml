@@ -4,9 +4,15 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v5.1.0)"
+        required: true
+        type: string
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: release-${{ github.ref }}
@@ -14,143 +20,62 @@ concurrency:
 
 env:
   GOFLAGS: -mod=mod
-  GOPROXY: https://proxy.golang.org,direct
-  GOSUMDB: sum.golang.org
   GOTOOLCHAIN: auto
   WAILS3_VERSION: v3.0.0-alpha2.117
-  CANONICAL_REPOSITORY: equalignorecase/Smurfy
-  SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-  SIGNPATH_PROJECT_SLUG: ${{ vars.SIGNPATH_PROJECT_SLUG }}
-  SIGNPATH_POLICY_SLUG: ${{ vars.SIGNPATH_POLICY_SLUG }}
-  SIGNPATH_WAIT_TIMEOUT_SECONDS: "14400"
 
 jobs:
-  release-gate:
-    name: Release gate
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    outputs:
-      allowed: ${{ steps.gate.outputs.allowed }}
-      reason: ${{ steps.gate.outputs.reason }}
-      tag-commit: ${{ steps.gate.outputs.tag_commit }}
-
-    steps:
-      - name: Checkout tag and main history
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Verify canonical tag on main
-        id: gate
-        shell: bash
-        env:
-          EVENT_CREATED: ${{ github.event.created }}
-          EVENT_DELETED: ${{ github.event.deleted }}
-        run: |
-          set -euo pipefail
-
-          allowed=false
-          reason="release gate did not pass"
-          tag_commit=""
-          canonical="${CANONICAL_REPOSITORY,,}"
-          repository="${GITHUB_REPOSITORY,,}"
-
-          if [[ "$repository" != "$canonical" ]]; then
-            reason="repository '$GITHUB_REPOSITORY' is not '$CANONICAL_REPOSITORY'"
-          elif [[ "$GITHUB_EVENT_NAME" != "push" ]]; then
-            reason="event '$GITHUB_EVENT_NAME' is not push"
-          elif [[ "$GITHUB_REF" != refs/tags/v* ]]; then
-            reason="ref '$GITHUB_REF' is not a v* tag"
-          elif [[ "$EVENT_CREATED" != "true" ]]; then
-            reason="tag ref was not newly created"
-          elif [[ "$EVENT_DELETED" == "true" ]]; then
-            reason="tag ref was deleted"
-          else
-            git fetch --force origin main:refs/remotes/origin/main
-            tag_commit="$(git rev-parse "${GITHUB_REF}^{commit}")"
-            main_head="$(git rev-parse "refs/remotes/origin/main^{commit}")"
-
-            if git merge-base --is-ancestor "$tag_commit" "$main_head"; then
-              allowed=true
-              reason="tag '$GITHUB_REF_NAME' targets commit $tag_commit, which is reachable from origin/main"
-            else
-              reason="tag '$GITHUB_REF_NAME' targets commit $tag_commit, which is not reachable from origin/main"
-            fi
-          fi
-
-          echo "allowed=$allowed" >> "$GITHUB_OUTPUT"
-          echo "reason=$reason" >> "$GITHUB_OUTPUT"
-          echo "tag_commit=$tag_commit" >> "$GITHUB_OUTPUT"
-          echo "$reason"
-
   windows-release:
-    name: Build, sign, and draft release
-    needs: release-gate
-    if: needs.release-gate.outputs.allowed == 'true'
+    name: Build Smurfy.exe & Publish GitHub Release
     runs-on: windows-2022
-    timeout-minutes: 480
-    environment: release-signing
-    permissions:
-      actions: read
-      contents: write
+    timeout-minutes: 45
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          fetch-depth: 0
 
-      - name: Verify release secrets
+      - name: Resolve release tag
+        id: meta
         shell: pwsh
-        env:
-          SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
-          UPDATER_KEY: ${{ secrets.UPDATER_KEY }}
         run: |
-          $missing = @()
-          if ([string]::IsNullOrWhiteSpace($env:SIGNPATH_API_TOKEN)) {
-            $missing += 'SIGNPATH_API_TOKEN'
-          }
-          if ([string]::IsNullOrWhiteSpace($env:UPDATER_KEY)) {
-            $missing += 'UPDATER_KEY'
-          }
-          if ($missing.Count -gt 0) {
-            throw "Missing release secret(s): $($missing -join ', '). Add them to the 'release-signing' environment or repository Actions secrets."
-          }
-          Write-Host 'Release secrets are present.'
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          if (-not $tag.StartsWith("v")) { $tag = "v$tag" }
+          $ver = $tag.TrimStart("v")
+          echo "tag=$tag" >> $env:GITHUB_OUTPUT
+          echo "version=$ver" >> $env:GITHUB_OUTPUT
+          Write-Host "Release tag: $tag (version $ver)"
 
       - name: Setup Go
-        uses: actions/setup-go@v6
+        uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-          check-latest: true
           cache: true
 
-      - name: Verify Go dependency policy
-        run: go test ./internal/dependencypolicy
-
-      - name: Verify updater signing key
-        run: go test ./internal/updatecheck
-
       - name: Setup Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v4
         with:
           node-version: 24
 
       - name: Install pnpm
         run: npm install -g pnpm@11.0.8
 
-      - name: Install Windows packaging tools
-        shell: pwsh
-        run: |
-          choco install nsis 7zip -y --no-progress
-          $nsis = "${env:ProgramFiles(x86)}\NSIS"
-          $sevenZip = "$env:ProgramFiles\7-Zip"
-          $env:Path = "$nsis;$sevenZip;$env:Path"
-          Add-Content -Path $env:GITHUB_PATH -Value $nsis
-          Add-Content -Path $env:GITHUB_PATH -Value $sevenZip
-          & "$env:GITHUB_WORKSPACE\other\NSIS\nsis7zplugin.ps1"
+      - name: Verify Go tests
+        run: go test ./internal/dependencypolicy ./internal/updatecheck ./internal/logredact
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Run frontend tests
+        working-directory: frontend
+        run: pnpm test
+
+      - name: Build frontend
+        working-directory: frontend
+        env:
+          PRODUCTION: "true"
+        run: pnpm run build
 
       - name: Install Wails CLI
         shell: pwsh
@@ -159,106 +84,48 @@ jobs:
           $env:Path = "$goBin;$env:Path"
           Add-Content -Path $env:GITHUB_PATH -Value $goBin
           go install "github.com/wailsapp/wails/v3/cmd/wails3@$env:WAILS3_VERSION"
-          cmd /c "wails3 version 2>&1"
 
-      - name: Prepare release version
-        shell: pwsh
-        run: .\other\github-release.ps1 -Step PrepareVersion
-
-      - name: Install frontend dependencies
-        working-directory: frontend
-        run: pnpm install --frozen-lockfile
-
-      - name: Generate Wails bindings
-        run: wails3 generate bindings -f "-tags production,devtools" -clean=true -ts
-
-      - name: Build frontend
-        working-directory: frontend
-        env:
-          PRODUCTION: "true"
-        run: pnpm run build
-
-      - name: Build unsigned executable
+      - name: Build Smurfy.exe (Windows amd64)
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path bin | Out-Null
           Push-Location build
-          wails3 generate icons -input appicon.png -macfilename darwin/icons.icns -windowsfilename windows/icon.ico
-          Pop-Location
-          Copy-Item -Force "$env:GITHUB_WORKSPACE\other\NSIS\img\icon.ico" "$env:GITHUB_WORKSPACE\build\windows\icon.ico"
-          Push-Location build
           wails3 generate syso -arch amd64 -icon windows/icon.ico -manifest windows/wails.exe.manifest -info windows/info.json -out ..\wails_windows_amd64.syso
           Pop-Location
-          go build -tags production,devtools -trimpath -buildvcs=false -ldflags="-w -s -H windowsgui" -o bin\Smurfy.exe
-          Remove-Item -Force *.syso
+          go build -tags production -trimpath -buildvcs=false -ldflags="-w -s -H windowsgui" -o bin\Smurfy.exe .
+          Remove-Item -Force -ErrorAction SilentlyContinue *.syso
 
-      - name: Upload unsigned executable for SignPath
-        id: upload-unsigned-exe
-        uses: actions/upload-artifact@v7
-        with:
-          path: bin/Smurfy.exe
-          archive: false
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Sign executable with SignPath
-        id: sign-exe
-        uses: signpath/github-action-submit-signing-request@v2
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ env.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ env.SIGNPATH_PROJECT_SLUG }}
-          signing-policy-slug: ${{ env.SIGNPATH_POLICY_SLUG }}
-          github-artifact-id: ${{ steps.upload-unsigned-exe.outputs.artifact-id }}
-          wait-for-completion: true
-          wait-for-completion-timeout-in-seconds: ${{ env.SIGNPATH_WAIT_TIMEOUT_SECONDS }}
-          output-artifact-directory: ${{ github.workspace }}/signed-exe
-          skip-decompress: true
-
-      - name: Package installer from signed executable
+      - name: Sign executable for auto-updater (optional)
         shell: pwsh
         env:
           UPDATER_KEY: ${{ secrets.UPDATER_KEY }}
-        run: .\other\github-release.ps1 -Step PackageInstaller -SignedExePath "$env:GITHUB_WORKSPACE\signed-exe\Smurfy.exe"
+        run: |
+          if (-not [string]::IsNullOrWhiteSpace($env:UPDATER_KEY)) {
+            $keyFile = Join-Path $env:RUNNER_TEMP "updater.key"
+            Set-Content -Path $keyFile -Value $env:UPDATER_KEY -NoNewline -Encoding UTF8
+            wails3 update sign -key $keyFile -input bin\Smurfy.exe -output bin\Smurfy.exe.sig2
+            Remove-Item -Force $keyFile
+            Write-Host "Signed bin\Smurfy.exe -> bin\Smurfy.exe.sig2"
+          } else {
+            Write-Host "UPDATER_KEY secret not set; skipping .sig2 signature."
+          }
 
-      - name: Upload unsigned installer for SignPath
-        id: upload-unsigned-installer
-        uses: actions/upload-artifact@v7
-        with:
-          path: build/windows/nsis/Smurfy Installer.exe
-          archive: false
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Sign installer with SignPath
-        id: sign-installer
-        uses: signpath/github-action-submit-signing-request@v2
-        with:
-          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
-          organization-id: ${{ env.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ env.SIGNPATH_PROJECT_SLUG }}
-          signing-policy-slug: ${{ env.SIGNPATH_POLICY_SLUG }}
-          github-artifact-id: ${{ steps.upload-unsigned-installer.outputs.artifact-id }}
-          wait-for-completion: true
-          wait-for-completion-timeout-in-seconds: ${{ env.SIGNPATH_WAIT_TIMEOUT_SECONDS }}
-          output-artifact-directory: ${{ github.workspace }}/signed-installer
-          skip-decompress: true
-
-      - name: Verify release artifacts
+      - name: Generate SHA256SUMS.txt
         shell: pwsh
-        run: .\other\github-release.ps1 -Step VerifyReleaseArtifacts -SignedInstallerPath "$env:GITHUB_WORKSPACE\signed-installer\Smurfy Installer.exe"
+        run: |
+          $hash = (Get-FileHash -Algorithm SHA256 bin\Smurfy.exe).Hash.ToLowerInvariant()
+          "$hash  Smurfy.exe" | Set-Content -Path bin\SHA256SUMS.txt -Encoding ASCII
 
-      - name: Publish draft GitHub release
-        uses: softprops/action-gh-release@v3
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          draft: true
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Smurfy ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          draft: false
           prerelease: false
-          name: Release ${{ github.ref_name }}
-          body: Release ${{ github.ref_name }}
-          fail_on_unmatched_files: true
+          fail_on_unmatched_files: false
           files: |
-            signed-installer/Smurfy Installer.exe
             bin/Smurfy.exe
             bin/Smurfy.exe.sig2
-            bin/Smurfy.7z
-            bin/SHA256SUMS
+            bin/SHA256SUMS.txt

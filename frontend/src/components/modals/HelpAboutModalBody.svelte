@@ -8,7 +8,6 @@
   const GITHUB_REPO_URL = "https://github.com/equalignorecase/Smurfy";
   const OPEN_SOURCE_LICENSES_URL = `${GITHUB_REPO_URL}/blob/main/OPEN_SOURCE_LICENSES.txt`;
   const DISCLAIMER_URL = `${GITHUB_REPO_URL}/blob/main/DISCLAIMER.md`;
-  const DISCORD_URL = "https://discord.gg/cheterin";
 
   const WHATS_NEW_KEYS = [
     "Modal_WhatsNew_Item1",
@@ -17,8 +16,6 @@
     "Modal_WhatsNew_Item4",
     "Modal_WhatsNew_Item5",
     "Modal_WhatsNew_Item6",
-    "Modal_WhatsNew_Item7",
-    "Modal_WhatsNew_Item8",
   ] as const;
 
   let currentVersion = "0.0.0";
@@ -56,9 +53,6 @@
           <use href="img/icons/ico_github.svg#icoGitHub"></use>
         </svg>
         {$t("Modal_Info_ViewGitHub")}
-      </a>
-      <a href={DISCORD_URL} on:click={(e) => openExternal(DISCORD_URL, e)}>
-        {$t("Feedback_DiscordLink")}
       </a>
       <a href={DISCLAIMER_URL} on:click={(e) => openExternal(DISCLAIMER_URL, e)}>
         <svg viewBox="0 0 2084 2084" aria-hidden="true" class="modalIcoDoc">

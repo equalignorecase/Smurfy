@@ -8,6 +8,11 @@
   import { Events } from "@wailsio/runtime";
   import AccountImagePickOverlay from "./AccountImagePickOverlay.svelte";
   import ReorderPointerGrid from "./ReorderPointerGrid.svelte";
+  import AccountCard from "./AccountCard.svelte";
+  import EmptyAccountsState from "./EmptyAccountsState.svelte";
+  import { accountSearchQuery, accountViewMode } from "../stores/workspaceUi";
+  import { openContextMenu } from "../stores/contextMenu";
+  import { triggerPlatformAction } from "../stores/platformPage";
   import TagFilterBar from "./TagFilterBar.svelte";
   import AccountTagBubbles from "./AccountTagBubbles.svelte";
   import AccountLiveSessionIndicator from "./AccountLiveSessionIndicator.svelte";
@@ -182,9 +187,47 @@
           ? $t("Tags_Filter_WithoutName", { name: tagFilterMode.name })
           : tagFilterMode.name;
 
-  $: displayIds = displayIdsForTagFilter(accountIds, accountMap, adapter, tagFilterMode);
+  let switchingAccountId = "";
 
-  $: reorderDisabled = tagFilterMode.kind !== "all";
+  $: tagFilteredIds = displayIdsForTagFilter(accountIds, accountMap, adapter, tagFilterMode);
+  $: normalizedSearch = $accountSearchQuery.trim().toLowerCase();
+  $: displayIds = normalizedSearch
+    ? tagFilteredIds.filter((rid) => {
+        const acc = accountMap.get(rid);
+        if (!acc) return false;
+        const n = (adapter.name(acc) ?? "").toLowerCase();
+        const note = (adapter.note(acc) ?? "").toLowerCase();
+        const tagMatch = (adapter.tags(acc) ?? []).some((tg) => (tg.name ?? "").toLowerCase().includes(normalizedSearch));
+        return n.includes(normalizedSearch) || note.includes(normalizedSearch) || tagMatch;
+      })
+    : tagFilteredIds;
+
+  $: reorderDisabled = tagFilterMode.kind !== "all" || normalizedSearch !== "";
+
+  function clearAllFilters(): void {
+    accountSearchQuery.set("");
+    tagFilterMode = { kind: "all" };
+  }
+
+  async function switchAccountById(rid: string): Promise<void> {
+    if (isActionBusy) return;
+    const acc = accountMap.get(rid);
+    if (!acc || adapter.savedDataBroken?.(acc)) return;
+    selectedId = rid;
+    touchStatus();
+    switchingAccountId = rid;
+    try {
+      await swapToLogin();
+    } finally {
+      switchingAccountId = "";
+    }
+  }
+
+  function openCardMenuAt(rid: string, x: number, y: number): void {
+    selectedId = rid;
+    touchStatus();
+    openContextMenu(x, y, ctxMenu(rid)(), { paginate: false });
+  }
 
   $: knownAccountCount = $platformAccountCounts[name];
   $: hasActiveTags = hasActiveAccountTags(accounts, adapter);
@@ -1048,29 +1091,111 @@
         on:close={() => closeSearchOverlay()}
         on:pick={(e) => void onSearchPick(e)}
       />
-      <div class="platformTable">
+      <div class="platformTable workspace">
       {#if loadError}
         <p class="platform-accounts-hint">{loadError}</p>
       {/if}
       <!-- svelte-ignore a11y-click-events-have-key-events -->
       <!-- svelte-ignore a11y-no-static-element-interactions -->
       <div
-        class="steam-acclist"
+        class="steam-acclist workspace__body"
         bind:this={acclistEl}
         on:click={onAccountsAreaClick}
         on:dragleave={onAccListDragLeave}
         use:ctxMenuAction={{ items: backgroundMenu, paginate: false }}
       >
-        {#if hasActiveTags}
-          <TagFilterBar label={tagFilterBarLabel} onClick={onTagFilterBarClick} disabled={tagDefs.length === 0} />
+        {#if accountIds.length > 0}
+          <div class="workspace__toolbar">
+            <div class="workspace__filters">
+              <span class="workspace__count">
+                {displayIds.length}{#if displayIds.length !== accountIds.length} / {accountIds.length}{/if}
+              </span>
+              {#if hasActiveTags}
+                <button
+                  type="button"
+                  class="filter-pill"
+                  class:filter-pill--active={tagFilterMode.kind === "all"}
+                  on:click={() => (tagFilterMode = { kind: "all" })}
+                >
+                  {$t("Tags_All")}
+                </button>
+                {#each tagDefs as td (td.id)}
+                  <button
+                    type="button"
+                    class="filter-pill"
+                    class:filter-pill--active={tagFilterMode.kind === "tag" && tagFilterMode.tagId === td.id}
+                    style={td.color ? `--pill-color: ${td.color};` : ""}
+                    on:click={() =>
+                      (tagFilterMode =
+                        tagFilterMode.kind === "tag" && tagFilterMode.tagId === td.id
+                          ? { kind: "all" }
+                          : { kind: "tag", tagId: td.id, name: td.name })}
+                  >
+                    <span class="filter-pill__dot" aria-hidden="true"></span>
+                    {td.name}
+                  </button>
+                {/each}
+                <TagFilterBar label={tagFilterBarLabel} onClick={onTagFilterBarClick} disabled={tagDefs.length === 0} />
+              {/if}
+            </div>
+
+            <div class="workspace__view-toggle" role="group" aria-label="View mode">
+              <button
+                type="button"
+                class="view-btn"
+                class:view-btn--active={$accountViewMode === "grid"}
+                aria-label={$t("View_Grid")}
+                title={$t("View_Grid")}
+                on:click={() => accountViewMode.set("grid")}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="view-btn"
+                class:view-btn--active={$accountViewMode === "list"}
+                aria-label={$t("View_List")}
+                title={$t("View_List")}
+                on:click={() => accountViewMode.set("list")}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <line x1="8" y1="6" x2="21" y2="6" stroke-linecap="round" />
+                  <line x1="8" y1="12" x2="21" y2="12" stroke-linecap="round" />
+                  <line x1="8" y1="18" x2="21" y2="18" stroke-linecap="round" />
+                  <circle cx="4" cy="6" r="1" fill="currentColor" />
+                  <circle cx="4" cy="12" r="1" fill="currentColor" />
+                  <circle cx="4" cy="18" r="1" fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+          </div>
         {/if}
-        {#if accountsLoading && displayIds.length === 0 && skeletonCount > 0}
+
+        {#if accountsLoading && accountIds.length === 0 && skeletonCount > 0}
           <AccountListSkeleton count={skeletonCount} />
+        {:else if !accountsLoading && accountIds.length === 0}
+          <EmptyAccountsState
+            busy={isActionBusy}
+            on:saveCurrent={() => triggerPlatformAction("saveCurrent")}
+            on:addNew={() => triggerPlatformAction("addNew")}
+          />
+        {:else if displayIds.length === 0}
+          <div class="workspace__no-match">
+            <p>{$t("No_Search_Results")}</p>
+            <button type="button" class="workspace__clear-btn" on:click={clearAllFilters}>
+              {$t("Button_ClearFilters")}
+            </button>
+          </div>
         {:else}
         <ReorderPointerGrid
           items={displayIds}
           reorderDisabled={reorderDisabled}
-          listClass="acc_list"
+          listClass={$accountViewMode === "list" ? "acc_list acc_list--list" : "acc_list acc_list--grid"}
           itemClass="acc_list_item acc_list_item--drag"
           placeholderClass="acc_list_item placeHolderAcc"
           ghostClass="acc_list_item acc_list_item--ghost"
@@ -1084,130 +1209,40 @@
           <svelte:fragment slot="item" let:rowId>
             {@const rid = slotKey(rowId)}
             {@const acc = accountMap.get(rid)}
-            {@const radioId = `acc-${adapter.platformKey}-${rid}`}
-            {@const labelId = `${radioId}-label`}
-            {@const descId = `${radioId}-desc`}
             {#if acc}
-              {@const a11yDescription = accountA11yDescription(acc, rid)}
-              {@const nameStatus = adapter.nameStatus?.(acc) ?? null}
               {#key `${rid}-${avatarEpoch[rid] ?? 0}-${rowVersions[rid] ?? 0}`}
-              <div class="acc_list_item_inner">
-                <input
-                  type="radio"
-                  class="acc"
-                  id={radioId}
-                  name={`${adapter.platformKey}-accounts`}
-                  value={rid}
-                  tabindex="-1"
-                  bind:group={selectedId}
-                  aria-labelledby={labelId}
-                  aria-describedby={a11yDescription ? descId : undefined}
-                  on:change={touchStatus}
+              <div
+                class="acc_list_item_inner"
+                class:acc--profile-drop-target={$accountProfileImageDropActive && !imagePick.open}
+                class:acc--drop-target={fileDragHoverRowId === rid}
+                on:dragover={(e) => onAccDragOver(e, rid)}
+                on:dragleave={(e) => onAccDragLeave(e, rid)}
+                use:ctxMenuAction={{
+                  items: ctxMenu(rid),
+                  beforeOpen: () => { selectedId = rid; touchStatus(); },
+                }}
+              >
+                <AccountCard
+                  id={rid}
+                  displayName={adapter.name(acc)}
+                  imageUrl={offlineSafeImageSrc($offlineMode, withAssetCacheBust(
+                    adapter.imageUrl(acc) && !adapter.imagePending(acc) ? adapter.imageUrl(acc) : undefined,
+                    avatarEpoch[rid] ?? 0,
+                  ), adapter.profileFallback)}
+                  fallbackUrl={adapter.profileFallback}
+                  isLive={adapter.currentSession(acc)}
+                  isBroken={adapter.savedDataBroken?.(acc) === true}
+                  isSelected={selectedId === rid}
+                  isBusy={isActionBusy}
+                  isSwitchingThis={switchingAccountId === rid}
+                  note={adapter.shouldShowNote(acc) ? adapter.note(acc) : ""}
+                  lastUsed={adapter.shouldShowLastUsed(acc) ? formatLastLoginForLocale(adapter.lastUsed(acc), $locale) : ""}
+                  tags={adapter.tags(acc) ?? []}
+                  viewMode={$accountViewMode}
+                  on:select={(e) => { selectedId = e.detail.id; touchStatus(); }}
+                  on:switch={(e) => void switchAccountById(e.detail.id)}
+                  on:menu={(e) => openCardMenuAt(e.detail.id, e.detail.x, e.detail.y)}
                 />
-                <label
-                  for={radioId}
-                  class="acc"
-                  class:currentAcc={adapter.currentSession(acc)}
-                  class:acc--broken={adapter.savedDataBroken?.(acc) === true}
-                  class:acc--profile-drop-target={$accountProfileImageDropActive && !imagePick.open}
-                  class:acc--drop-target={fileDragHoverRowId === rid}
-                  on:dragover={(e) => onAccDragOver(e, rid)}
-                  on:dragleave={(e) => onAccDragLeave(e, rid)}
-                  use:ctxMenuAction={{
-                    items: ctxMenu(rid),
-                    beforeOpen: () => { selectedId = rid; touchStatus(); },
-                  }}
-                  on:dblclick|preventDefault={() => {
-                    if (isActionBusy) return;
-                    if (adapter.savedDataBroken?.(acc)) return;
-                    selectedId = rid;
-                    touchStatus();
-                    void swapToLogin();
-                  }}
-                >
-                  <AccountLiveSessionIndicator
-                    active={adapter.currentSession(acc)}
-                    tooltipText={$t("Tooltip_CurrentAccount")}
-                    boundary={acclistEl}
-                  />
-                  {#if adapter.savedDataBroken?.(acc)}
-                    <span class="acc_broken_badge">{$t("Security_AccountDataBroken")}</span>
-                  {/if}
-                  {#if $accountProfileImageDropActive && !imagePick.open}
-                    <div class="acc_profile_drop_overlay" class:acc_profile_drop_overlay--hover={fileDragHoverRowId === rid} aria-hidden="true">
-                      <div class="acc_profile_drop_overlay__center">
-                        <div class="acc_profile_drop_overlay__icon" aria-hidden="true">
-                          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="currentColor" d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
-                        </div>
-                        <span class="acc_profile_drop_overlay__label">{$t("Drop_SetAccountIcon")}</span>
-                      </div>
-                    </div>
-                  {/if}
-
-                  <slot name="account-avatar" {acc} epoch={avatarEpoch[rid] ?? 0} fallback={adapter.profileFallback}>
-                    <img
-                      src={offlineSafeImageSrc($offlineMode, withAssetCacheBust(
-                        adapter.imageUrl(acc) && !adapter.imagePending(acc) ? adapter.imageUrl(acc) : undefined,
-                        avatarEpoch[rid] ?? 0,
-                      ), adapter.profileFallback)}
-                      alt="" draggable="false"
-                    />
-                  </slot>
-
-                  <slot name="account-before-name" {acc} />
-
-                  <h6
-                    id={labelId}
-                    class="displayName"
-                    class:acc_name--vac={nameStatus?.kind === "vac"}
-                    class:acc_name--limited={nameStatus?.kind === "limited"}
-                    title={nameStatus?.label}
-                  >{adapter.name(acc)}</h6>
-
-                  {#if a11yDescription}
-                    <span id={descId} class="sr-only">{a11yDescription}</span>
-                  {/if}
-
-                  <!-- Sits directly under the community name. Placed after the
-                       sr-only span so the label/description pair stays adjacent
-                       to the heading it belongs to. -->
-                  <slot name="account-after-name" {acc} />
-
-                  <AccountTagBubbles tags={adapter.tags(acc) ?? []} />
-
-                  {#if adapter.shouldShowNote(acc)}
-                    <p class="acc_note">{adapter.note(acc)}</p>
-                  {/if}
-
-                  {#if gameStatsByAccount[rid] && Object.keys(gameStatsByAccount[rid]).length > 0}
-                    <div class="acc_inline_gamestats" aria-label={$t("Context_ManageGameStats")}>
-                      <span class="acc_inline_gamestats_metrics">
-                        {#each Object.values(gameStatsByAccount[rid]) as metrics}
-                          {#each Object.values(metrics) as dto}
-                            {@const statTip = dto.tooltip ?? ""}
-                            <span
-                              class="acc_inline_gamestats_metric"
-                              use:tooltipAction={statTip ? { text: statTip, boundary: acclistEl } : undefined}
-                            >
-                              {#if dto.indicatorMarkup}
-                                <span class="acc_inline_gamestats_ind">{@html sanitizeHtml(dto.indicatorMarkup, "gameStats")}</span>
-                              {/if}
-                              <span class="acc_inline_gamestats_val">{@html sanitizeHtml(dto.statValue, "gameStats")}</span>
-                            </span>
-                          {/each}
-                        {/each}
-                      </span>
-                    </div>
-                  {/if}
-
-                  <slot name="account-after-stats" {acc} />
-
-                  {#if adapter.shouldShowLastUsed(acc)}
-                    <p class="acc_lastused">{formatLastLoginForLocale(adapter.lastUsed(acc), $locale)}</p>
-                  {/if}
-
-                  <slot name="account-footer" {acc} />
-                </label>
               </div>
               {/key}
             {/if}

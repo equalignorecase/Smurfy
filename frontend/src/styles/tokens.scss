@@ -1,0 +1,72 @@
+/*
+ * Smurfy — Riot Tactical Dark Design Tokens
+ * High-contrast obsidian slate surfaces + Riot Crimson (#FF4655) accent
+ */
+:root {
+  /* --- Surfaces --- */
+  --bg-canvas: #0b0e14;
+  --bg-surface: #131820;
+  --bg-surface-elevated: #1a202c;
+  --bg-surface-hover: #212938;
+  --bg-input: #0f131b;
+  --bg-overlay: rgba(5, 7, 11, 0.72);
+
+  /* --- Borders --- */
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-default: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.22);
+
+  /* --- Typography --- */
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* --- Brand & Semantic --- */
+  --accent: #ff4655;
+  --accent-hover: #ff5c6a;
+  --accent-active: #e03545;
+  --accent-soft: rgba(255, 70, 85, 0.14);
+  --accent-border: rgba(255, 70, 85, 0.42);
+  --on-accent: #ffffff;
+
+  --status-live: #22c55e;
+  --status-live-soft: rgba(34, 197, 94, 0.14);
+  --status-live-border: rgba(34, 197, 94, 0.4);
+  --status-warn: #f59e0b;
+  --status-warn-soft: rgba(245, 158, 11, 0.14);
+  --status-danger: #ef4444;
+  --status-danger-soft: rgba(239, 68, 68, 0.14);
+
+  /* --- Font Scale --- */
+  --font-sans: "Segoe UI Variable", "Segoe UI", "Montserrat", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+
+  /* --- Radius & Elevation --- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 9999px;
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --focus-ring: 0 0 0 2px #0b0e14, 0 0 0 4px var(--accent);
+
+  /* --- Motion --- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 140ms;
+  --dur-base: 200ms;
+
+  /* --- Layout --- */
+  --topbar-height: 56px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+  }
+}

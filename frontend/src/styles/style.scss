@@ -1,100 +1,114 @@
 @use "animations";
 
 @font-face {
-    font-family: "Montserrat";
-    font-style: normal;
-    font-weight: 100 900;
-    src: url("/Montserrat-VariableFont_wght.woff2") format("woff2");
-    font-display: swap;
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 100 900;
+  src: url("/Montserrat-VariableFont_wght.woff2") format("woff2");
+  font-display: swap;
 }
 
 :root {
-    font-family: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-size: 13px;
-    line-height: 1.5;
-    font-weight: 400;
-    color-scheme: light dark;
-    color: var(--white);
-    background-color: var(--document-canvas-bg);
-    font-synthesis: none;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    -webkit-text-size-adjust: 100%;
-    user-select: none;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 400;
+  color-scheme: dark;
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-* {
-    box-sizing: border-box;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 ::-webkit-scrollbar {
-    width: 0.75rem;
-    background: var(--scrollbar-track-bg);
+  width: 8px;
+  height: 8px;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-track {
-    background: var(--scrollbar-track-bg);
-    border-radius: 0.5rem;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    background-color: var(--accent);
-    border-radius: 20px;
+  background-color: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(148, 163, 184, 0.4);
 }
 
 body {
-    margin: 0;
-    display: flex;
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  overflow: hidden;
 }
-
 
 #app {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    width: 100vw;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  background: var(--bg-canvas);
 }
 
-.main-content {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: auto;
-    background: unset;
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
-.main-spacing {
-    padding-top: var(--main-padding, .75rem);
-    padding-right: var(--main-padding, .75rem);
-    padding-left: var(--main-padding, .75rem);
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 ::selection {
-    color: var(--black);
-    background: var(--accent);
+  color: var(--on-accent);
+  background: var(--accent);
 }
 
-/* ---------------------------------------- */
-/*                ANIMATIONS                */
-/* ---------------------------------------- */
-
 @keyframes pulse {
-    0% {
-        transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(var(--accentInt), 70%);
-    }
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 70, 85, 0.55);
+  }
+  70% {
+    transform: scale(1.02);
+    box-shadow: 0 0 0 8px rgba(255, 70, 85, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 70, 85, 0);
+  }
+}
 
-    70% {
-        transform: scale(1.02);
-        box-shadow: 0 0 0 10px rgba(var(--accentInt), 0);
-    }
-
-    100% {
-        transform: scale(1);
-        box-shadow: 0 0 0 10px rgba(var(--accentInt), 0);
-    }
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }

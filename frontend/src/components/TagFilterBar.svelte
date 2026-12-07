@@ -4,53 +4,43 @@
   export let disabled = false;
 </script>
 
-<button type="button" class="tag-filter-bar" class:tag-filter-bar--disabled={disabled} on:click={disabled ? undefined : onClick} disabled={disabled}>
-  <span class="tag-filter-bar__label">{label}</span>
-  <span class="tag-filter-bar__icon" aria-hidden="true">
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      width="18"
-      height="18"
-      fill="currentColor"
-    >
-      <path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z" />
-    </svg>
-  </span>
+<button
+  type="button"
+  class="tag-filter-more"
+  class:tag-filter-more--disabled={disabled}
+  title={label}
+  aria-label={label}
+  on:click={disabled ? undefined : onClick}
+  {disabled}
+>
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M4 6h16M7 12h10M10 18h4" stroke-linecap="round" />
+  </svg>
 </button>
 
 <style lang="scss">
-  .tag-filter-bar {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    margin: 0 0 0.5rem;
-    padding: 0.4rem 0.5rem;
-    border: 0px solid transparent;
-    background: var(--backdrop-dark-20);
-    color: inherit;
-    font: inherit;
+  .tag-filter-more {
+    height: 30px;
+    width: 30px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    display: grid;
+    place-items: center;
     cursor: pointer;
-    box-sizing: border-box;
-    &::active {
-      border: 1px solid var(--overlay-white-12)!important;
-    }
-  }
-
-  .tag-filter-bar--disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .tag-filter-bar__label {
-    flex: 1;
-    text-align: center;
-    font-size: 0.85rem;
-  }
-
-  .tag-filter-bar__icon {
-    display: flex;
     flex-shrink: 0;
-    opacity: 0.85;
+    transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+
+    &:hover:not(:disabled) {
+      background: var(--bg-surface-hover);
+      color: var(--text-primary);
+      border-color: var(--border-default);
+    }
+
+    &--disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
   }
 </style>
