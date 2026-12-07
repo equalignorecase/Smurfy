@@ -70,7 +70,7 @@ const I18N = {
 };
 
 let lang = (navigator.language || "").toLowerCase().startsWith("th") ? "th" : "en";
-let info = { version: "5.1.0", defaultDir: "", installedDir: "", alreadyInstalled: false, mode: "install" };
+let info = { version: "0.1.0", defaultDir: "", installedDir: "", alreadyInstalled: false, mode: "install" };
 let activeFlow = "install";
 
 const $ = (id) => document.getElementById(id);

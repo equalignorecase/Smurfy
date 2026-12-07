@@ -10,13 +10,13 @@ import (
 func TestGitHubAssetMatcher_explicitWindowsExe(t *testing.T) {
 	assets := []github.ReleaseAsset{
 		{Name: "Smurfy.7z"},
-		{Name: "Smurfy.exe.sig2"},
-		{Name: "Smurfy.exe"},
+		{Name: "Smurfy-Portable.exe.sig2"},
+		{Name: "Smurfy-Portable.exe"},
 		{Name: "Smurfy Setup.exe"},
 	}
 	req := updater.CheckRequest{Platform: "windows", Arch: "amd64"}
 	if got := GitHubAssetMatcher(req, assets); got != 2 {
-		t.Fatalf("got index %d, want 2 (Smurfy.exe)", got)
+		t.Fatalf("got index %d, want 2 (Smurfy-Portable.exe)", got)
 	}
 }
 
@@ -39,7 +39,7 @@ func TestGitHubAssetMatcher_unknownPlatform(t *testing.T) {
 }
 
 func TestGitHubAssetMatcher_unmappedPlatformNoDefault(t *testing.T) {
-	assets := []github.ReleaseAsset{{Name: "Smurfy.exe"}}
+	assets := []github.ReleaseAsset{{Name: "Smurfy-Portable.exe"}}
 	req := updater.CheckRequest{Platform: "linux", Arch: "arm64"}
 	if got := GitHubAssetMatcher(req, assets); got != -1 {
 		t.Fatalf("got index %d, want -1", got)
@@ -50,10 +50,10 @@ func TestGitHubAssetMatcher_prefersExeOverInstaller(t *testing.T) {
 	assets := []github.ReleaseAsset{
 		{Name: "Smurfy Setup.exe"},
 		{Name: "Smurfy Installer.exe"},
-		{Name: "Smurfy.exe"},
+		{Name: "Smurfy-Portable.exe"},
 	}
 	req := updater.CheckRequest{Platform: "windows", Arch: "amd64"}
 	if got := GitHubAssetMatcher(req, assets); got != 2 {
-		t.Fatalf("got index %d, want 2 (portable Smurfy.exe, not installer)", got)
+		t.Fatalf("got index %d, want 2 (portable Smurfy-Portable.exe, not installer)", got)
 	}
 }

@@ -10,7 +10,7 @@ import (
 // Updater release asset basenames on GitHub, keyed by GOOS/GOARCH.
 // The Wails GitHub provider downloads this asset when a newer release tag is found.
 var updaterReleaseAssets = map[string]string{
-	"windows/amd64": "Smurfy.exe",
+	"windows/amd64": "Smurfy-Portable.exe",
 }
 
 // GitHubAssetMatcher selects the GitHub release asset for the running platform.
