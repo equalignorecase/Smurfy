@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smurfy Setup</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="titlebar" style="--wails-draggable: drag;">
+      <div class="brand">
+        <svg class="brand__logo" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff4655" />
+              <stop offset="100%" stop-color="#b91c1c" />
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#sg)" />
+          <path d="M19 20h10l7 16 7-16h10L39 46h-6L19 20z" fill="#ffffff" />
+        </svg>
+        <span class="brand__name">Smurfy</span>
+        <span class="brand__ver" id="verBadge">v5.1.0</span>
+      </div>
+
+      <div class="titlebar__right" style="--wails-draggable: no-drag;">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="th">ไทย</button>
+        </div>
+        <button type="button" class="win-btn" id="btnMin" aria-label="Minimize">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="win-btn win-btn--close" id="btnClose" aria-label="Close">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- INSTALL: WELCOME -->
+      <section class="view" id="viewWelcome">
+        <div class="hero">
+          <h1 id="welcomeTitle">Install Smurfy</h1>
+          <p class="subtitle" id="welcomeSubtitle">Fast, private Riot Games account switcher for Windows.</p>
+        </div>
+
+        <div class="field">
+          <label for="installDir" data-i18n="install_location">Install location</label>
+          <div class="path-row">
+            <input type="text" id="installDir" spellcheck="false" />
+            <button type="button" class="btn btn--secondary" id="btnBrowse" data-i18n="browse">Browse</button>
+          </div>
+        </div>
+
+        <div class="options">
+          <label class="check-row">
+            <input type="checkbox" id="chkDesktop" checked />
+            <span class="check-box"></span>
+            <span data-i18n="opt_desktop">Create Desktop shortcut</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="chkStartMenu" checked />
+            <span class="check-box"></span>
+            <span data-i18n="opt_startmenu">Add to Start Menu</span>
+          </label>
+        </div>
+
+        <div class="footer">
+          <span class="hint" data-i18n="no_admin_hint">Per-user install · No admin required</span>
+          <button type="button" class="btn btn--primary" id="btnInstall">Install Smurfy</button>
+        </div>
+      </section>
+
+      <!-- UNINSTALL: CONFIRM -->
+      <section class="view hidden" id="viewUninstall">
+        <div class="hero">
+          <h1 data-i18n="uninstall_title">Uninstall Smurfy</h1>
+          <p class="subtitle" data-i18n="uninstall_subtitle">Remove Smurfy and its shortcuts from this computer.</p>
+        </div>
+
+        <div class="info-box">
+          <span class="info-box__label" data-i18n="install_location">Install location</span>
+          <code class="info-box__path" id="uninstallPath"></code>
+        </div>
+
+        <div class="options">
+          <label class="check-row check-row--warn">
+            <input type="checkbox" id="chkRemoveData" />
+            <span class="check-box"></span>
+            <span data-i18n="opt_remove_data">Also delete saved Riot account sessions (%AppData%\V-Shift)</span>
+          </label>
+        </div>
+
+        <div class="footer">
+          <button type="button" class="btn btn--secondary" id="btnCancelUninstall" data-i18n="cancel">Cancel</button>
+          <button type="button" class="btn btn--danger" id="btnUninstall" data-i18n="uninstall_btn">Uninstall</button>
+        </div>
+      </section>
+
+      <!-- PROGRESS -->
+      <section class="view view--center hidden" id="viewProgress">
+        <div class="progress-wrap">
+          <div class="progress-header">
+            <span class="progress-step" id="progressStep">Preparing...</span>
+            <span class="progress-pct" id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+          </div>
+          <p class="error-msg hidden" id="progressError"></p>
+        </div>
+      </section>
+
+      <!-- DONE -->
+      <section class="view view--center hidden" id="viewDone">
+        <div class="done-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <h1 id="doneTitle">Smurfy is ready</h1>
+        <p class="subtitle" id="doneSubtitle">Installation completed successfully.</p>
+
+        <label class="check-row done-launch" id="doneLaunchWrap">
+          <input type="checkbox" id="chkLaunch" checked />
+          <span class="check-box"></span>
+          <span data-i18n="launch_now">Launch Smurfy now</span>
+        </label>
+
+        <button type="button" class="btn btn--primary btn--wide" id="btnFinish" data-i18n="finish">Finish</button>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -61,7 +61,7 @@ jobs:
         run: npm install -g pnpm@11.0.8
 
       - name: Verify Go tests
-        run: go test ./internal/dependencypolicy ./internal/updatecheck ./internal/logredact
+        run: go test ./internal/dependencypolicy ./internal/updatecheck ./internal/logredact ./cmd/installer
 
       - name: Install Wails CLI
         shell: pwsh
@@ -113,11 +113,16 @@ jobs:
             Write-Host "UPDATER_KEY secret not set; skipping .sig2 signature."
           }
 
+      - name: Build Smurfy-Setup.exe (Custom Installer)
+        shell: pwsh
+        run: .\other\build-installer.ps1 -SourceExe bin\Smurfy.exe -OutputExe bin\Smurfy-Setup.exe -GoExe go
+
       - name: Generate SHA256SUMS.txt
         shell: pwsh
         run: |
-          $hash = (Get-FileHash -Algorithm SHA256 bin\Smurfy.exe).Hash.ToLowerInvariant()
-          "$hash  Smurfy.exe" | Set-Content -Path bin\SHA256SUMS.txt -Encoding ASCII
+          $h1 = (Get-FileHash -Algorithm SHA256 bin\Smurfy.exe).Hash.ToLowerInvariant()
+          $h2 = (Get-FileHash -Algorithm SHA256 bin\Smurfy-Setup.exe).Hash.ToLowerInvariant()
+          @("$h1  Smurfy.exe", "$h2  Smurfy-Setup.exe") | Set-Content -Path bin\SHA256SUMS.txt -Encoding ASCII
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -129,6 +134,7 @@ jobs:
           prerelease: false
           fail_on_unmatched_files: false
           files: |
+            bin/Smurfy-Setup.exe
             bin/Smurfy.exe
             bin/Smurfy.exe.sig2
             bin/SHA256SUMS.txt
