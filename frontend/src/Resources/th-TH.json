@@ -111,5 +111,19 @@
   "Status_WaitingForClose": "กำลังรอปิดโปรแกรม ({timeout}/{timeLimit})…",
   "Status_WaitingForMultipleClose": "กำลังรอปิดโปรแกรม ({timeout}/{timeLimit})…",
   "Avatar_ColorSection": "อวตารสีประจำบัญชี",
-  "Avatar_RandomizeColor": "สุ่มสีใหม่"
+  "Avatar_RandomizeColor": "สุ่มสีใหม่",
+  "Tags_Add": "เพิ่มแท็กใหม่…",
+  "Tags_AddExpiry": "ตั้งเวลาหมดอายุแท็ก",
+  "Tags_AddSpecial": "เพิ่มแท็กพิเศษ",
+  "Tags_Filter_All": "แสดงทั้งหมด",
+  "Tags_Filter_Without": "ไม่แสดงแท็ก",
+  "Tags_Modify": "แก้ไขแท็ก",
+  "Tags_Remove": "ลบแท็ก",
+  "Tags_RemoveAll": "ลบแท็กทั้งหมด",
+  "Tags_SaveExpiry": "บันทึกเวลาหมดอายุ",
+  "Tags_SearchPlaceholder": "ค้นหาแท็ก…",
+  "Modal_Title_AccountNotes": "โน้ตของบัญชี {accountName}",
+  "Ok": "ตกลง",
+  "Launch_AutoValorant": "เปิด VALORANT อัตโนมัติ",
+  "Tooltip_AutoValorant": "เปิดเกม VALORANT ทันทีหลังสลับบัญชี"
 }

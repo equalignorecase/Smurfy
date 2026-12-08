@@ -2,7 +2,7 @@
 
 package winutil
 
-const RunValueNameStartupTray = "TcNoAccSwitcher"
+const RunValueNameStartupTray = "Smurfy"
 
 func RunAtStartupTrayCommand(exePath string) string { return "" }
 

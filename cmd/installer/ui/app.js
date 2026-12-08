@@ -12,7 +12,7 @@ const I18N = {
     update_btn: "Update Smurfy",
     uninstall_title: "Uninstall Smurfy",
     uninstall_subtitle: "Remove Smurfy and its shortcuts from this computer.",
-    opt_remove_data: "Also delete saved Riot account sessions (%AppData%\\V-Shift)",
+    opt_remove_data: "Also delete saved Riot account sessions (%AppData%\\Smurfy)",
     cancel: "Cancel",
     uninstall_btn: "Uninstall",
     launch_now: "Launch Smurfy now",
@@ -46,7 +46,7 @@ const I18N = {
     update_btn: "อัปเดต Smurfy",
     uninstall_title: "ถอนการติดตั้ง Smurfy",
     uninstall_subtitle: "ลบโปรแกรม Smurfy และชอร์ตคัตออกจากเครื่องนี้",
-    opt_remove_data: "ลบไฟล์เซสชันบัญชี Riot ที่บันทึกไว้ด้วย (%AppData%\\V-Shift)",
+    opt_remove_data: "ลบไฟล์ข้อมูลบัญชี Riot ที่บันทึกไว้ด้วย (%AppData%\\Smurfy)",
     cancel: "ยกเลิก",
     uninstall_btn: "ถอนการติดตั้ง",
     launch_now: "เปิดใช้งาน Smurfy ทันที",
@@ -70,7 +70,7 @@ const I18N = {
 };
 
 let lang = (navigator.language || "").toLowerCase().startsWith("th") ? "th" : "en";
-let info = { version: "0.1.3", defaultDir: "", installedDir: "", alreadyInstalled: false, mode: "install" };
+let info = { version: "0.1.4", defaultDir: "", installedDir: "", alreadyInstalled: false, mode: "install" };
 let activeFlow = "install";
 
 const $ = (id) => document.getElementById(id);

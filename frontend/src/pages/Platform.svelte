@@ -17,9 +17,11 @@
   import { formatToastWithError } from "../lib/formatWailsError";
   import { offerRestartIfNeedsAdmin, isNeedsAdminError } from "../lib/adminFlow";
   import { openPrompt } from "../stores/modal";
+  import { launchValorantOnSwitch } from "../stores/workspaceUi";
   import "../styles/platformAccountsShared.scss";
 
   const PROFILE_FALLBACK = "/img/BasicDefault.webp";
+  const VALORANT_LAUNCH_ARGS = ["--launch-product=valorant", "--launch-patchline=live"];
 
   type BasicRow = InstanceType<typeof AccountDTO> & {
     currentSession?: boolean;
@@ -89,7 +91,8 @@
         tags: r.tags,
       })) as BasicRow[];
     },
-    swapTo: (id: string) => BasicService.SwapToAccount(name, id, []),
+    swapTo: (id: string) =>
+      BasicService.SwapToAccount(name, id, get(launchValorantOnSwitch) ? VALORANT_LAUNCH_ARGS : []),
     saveOrder: (ids: string[]) => BasicService.SaveAccountOrder(name, ids),
     addNew: () => BasicService.AddNew(name),
     forget: (id: string) => BasicService.ForgetAccount(name, id),
@@ -104,10 +107,11 @@
     buildMenu: (_a, shared) => [
       shared.swapTo,
       shared.changeName,
+      shared.notes,
+      shared.tags,
       shared.createShortcut,
       shared.changeImage,
       shared.forget,
-      shared.gameStats,
     ].filter((x): x is MenuItemDef => x != null),
 
     updateEventName: "basic-account-image-updated",

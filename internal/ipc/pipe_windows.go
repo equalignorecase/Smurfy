@@ -19,7 +19,7 @@ import (
 )
 
 // PipePath stays compatible with prior releases for forwarding argv during upgrades.
-const PipePath = `\\.\pipe\TcNo-Acc-Switcher`
+const PipePath = `\\.\pipe\Smurfy`
 
 // ArgsEnvelope is one line-delimited JSON message to the GUI process.
 type ArgsEnvelope struct {

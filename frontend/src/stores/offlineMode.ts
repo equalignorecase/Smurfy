@@ -1,7 +1,7 @@
 import { writable } from "svelte/store";
 import * as PlatformService from "../../bindings/github.com/equalignorecase/Smurfy/internal/platform/platformservice.js";
 
-const STORAGE_KEY = "tcno:offlineMode";
+const STORAGE_KEY = "smurfy:offlineMode";
 
 export const offlineMode = writable(false);
 

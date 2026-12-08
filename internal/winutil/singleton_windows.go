@@ -9,7 +9,7 @@ import (
 )
 
 // Keep the Windows mutex shared with prior releases during upgrades.
-const singletonMutexName = "TcNo-Acc-Switcher-Singleton"
+const singletonMutexName = "Smurfy-Singleton"
 
 // TryAcquireSingleton creates the global mutex; returns release func if this process was first.
 // If another instance holds the mutex, returns alreadyRunning=true and release=nil.

@@ -9,7 +9,7 @@ import (
 )
 
 // RunValueNameStartupTray is the HKCU Run value used for "start with Windows" (-tray).
-const RunValueNameStartupTray = "TcNoAccSwitcher"
+const RunValueNameStartupTray = "Smurfy"
 
 const runKeyStartupTray = `HKCU\Software\Microsoft\Windows\CurrentVersion\Run:` + RunValueNameStartupTray
 

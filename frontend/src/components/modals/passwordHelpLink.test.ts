@@ -15,11 +15,11 @@ const allowedHosts = readFileSync(
 );
 
 describe("password setup help link", () => {
-	const url = source.match(/"(https:\/\/[^"]+steam-guard-passwords[^"]*)"/)?.[1];
+	const url = source.match(/PASSWORD_HELP_URL\s*=\s*"(https:\/\/[^"]+)"/)?.[1];
 
-	it("points at the documentation page", () => {
+	it("points at the Smurfy documentation page", () => {
 		expect(url).toBeDefined();
-		expect(url).toContain("/docs/steam-guard-passwords-and-factors.md");
+		expect(url).toContain("github.com/equalignorecase/Smurfy");
 	});
 
 	it("uses a host openExternalUrl will actually open", () => {

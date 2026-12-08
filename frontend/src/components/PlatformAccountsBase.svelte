@@ -10,7 +10,7 @@
   import ReorderPointerGrid from "./ReorderPointerGrid.svelte";
   import AccountCard from "./AccountCard.svelte";
   import EmptyAccountsState from "./EmptyAccountsState.svelte";
-  import { accountSearchQuery, accountViewMode } from "../stores/workspaceUi";
+  import { accountSearchQuery, accountViewMode, launchValorantOnSwitch, registerSearchInput } from "../stores/workspaceUi";
   import { openContextMenu } from "../stores/contextMenu";
   import { triggerPlatformAction } from "../stores/platformPage";
   import TagFilterBar from "./TagFilterBar.svelte";
@@ -188,6 +188,8 @@
           : tagFilterMode.name;
 
   let switchingAccountId = "";
+  let searchEl: HTMLInputElement | null = null;
+  $: registerSearchInput(searchEl);
 
   $: tagFilteredIds = displayIdsForTagFilter(accountIds, accountMap, adapter, tagFilterMode);
   $: normalizedSearch = $accountSearchQuery.trim().toLowerCase();
@@ -1107,6 +1109,35 @@
         {#if accountIds.length > 0}
           <div class="workspace__toolbar">
             <div class="workspace__filters">
+              <div class="workspace__search">
+                <svg class="workspace__search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+                </svg>
+                <input
+                  bind:this={searchEl}
+                  type="search"
+                  class="workspace__search-input"
+                  placeholder={$t("Search_Placeholder")}
+                  aria-label={$t("Search_Placeholder")}
+                  bind:value={$accountSearchQuery}
+                />
+                {#if $accountSearchQuery}
+                  <button
+                    type="button"
+                    class="workspace__search-clear"
+                    aria-label={$t("Button_ClearFilters")}
+                    on:click={() => { accountSearchQuery.set(""); searchEl?.focus(); }}
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+                    </svg>
+                  </button>
+                {:else}
+                  <kbd class="workspace__kbd" aria-hidden="true">Ctrl K</kbd>
+                {/if}
+              </div>
+
               <span class="workspace__count">
                 {displayIds.length}{#if displayIds.length !== accountIds.length} / {accountIds.length}{/if}
               </span>
@@ -1139,7 +1170,20 @@
               {/if}
             </div>
 
-            <div class="workspace__view-toggle" role="group" aria-label="View mode">
+            <div class="workspace__right-controls">
+              <button
+                type="button"
+                class="launch-toggle"
+                class:launch-toggle--active={$launchValorantOnSwitch}
+                aria-pressed={$launchValorantOnSwitch}
+                title={$t("Tooltip_AutoValorant")}
+                on:click={() => launchValorantOnSwitch.update((v) => !v)}
+              >
+                <span class="launch-toggle__dot" aria-hidden="true"></span>
+                <span>{$t("Launch_AutoValorant")}</span>
+              </button>
+
+              <div class="workspace__view-toggle" role="group" aria-label="View mode">
               <button
                 type="button"
                 class="view-btn"
@@ -1172,6 +1216,7 @@
                   <circle cx="4" cy="18" r="1" fill="currentColor" />
                 </svg>
               </button>
+              </div>
             </div>
           </div>
         {/if}

@@ -6,12 +6,7 @@ import { offlineMode } from "../stores/offlineMode";
 import { pushToast } from "../stores/toast";
 
 const defaultAllowedHosts = new Set([
-  "discord.gg",
-  "discord.com",
   "github.com",
-  "ko-fi.com",
-  "patreon.com",
-  "tcno.co",
 ]);
 
 export interface OpenExternalUrlOptions {

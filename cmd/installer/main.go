@@ -12,7 +12,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
-//go:embed ui/*
+//go:embed all:ui
 var uiAssets embed.FS
 
 func main() {

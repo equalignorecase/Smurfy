@@ -105,7 +105,7 @@ func readInstalledDir() string {
 func (s *InstallerService) GetInfo() InstallerInfo {
 	ver := strings.TrimSpace(buildinfo.Version())
 	if ver == "" {
-		ver = "0.1.3"
+		ver = "0.1.4"
 	}
 	installed := readInstalledDir()
 	defDir := defaultInstallDir()

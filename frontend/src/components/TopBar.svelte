@@ -4,15 +4,16 @@
   import { t } from "../stores/i18n";
   import { actionBarStatus } from "../stores/fileDrop";
   import { platformActionBusy, triggerPlatformAction } from "../stores/platformPage";
-  import { accountSearchQuery, registerSearchInput } from "../stores/workspaceUi";
   import { openSettingsDrawer } from "../stores/settingsDrawer";
   import { tooltip } from "../lib/actions/tooltip";
+  import { formatAppVersion } from "../lib/checkForUpdates";
+  import * as PlatformService from "../../bindings/github.com/equalignorecase/Smurfy/internal/platform/platformservice.js";
   import GameShortcutBar from "./GameShortcutBar.svelte";
 
   let maximised = false;
   let shortcutsOpen = false;
-  let searchEl: HTMLInputElement | null = null;
   let shortcutsAnchor: HTMLDivElement | null = null;
+  let appVersion = "";
 
   function decodeStatus(raw: string, tr: (k: string, vars?: Record<string, string>) => string): string {
     if (!raw.startsWith("i18n:")) return raw;
@@ -48,8 +49,12 @@
   }
 
   onMount(() => {
-    registerSearchInput(searchEl);
     void refreshWindowState();
+    void PlatformService.GetAppVersion()
+      .then((v) => {
+        if (v && v.trim()) appVersion = formatAppVersion(v);
+      })
+      .catch(() => {});
     const tracked = [
       common.WindowMaximise,
       common.WindowUnMaximise,
@@ -60,20 +65,12 @@
     const unsubs = tracked.map((ev) => Events.On(ev, () => void refreshWindowState()));
     document.addEventListener("pointerdown", handleDocPointerDown, true);
     return () => {
-      registerSearchInput(null);
       for (const off of unsubs) off();
       document.removeEventListener("pointerdown", handleDocPointerDown, true);
     };
   });
 
-  onDestroy(() => {
-    registerSearchInput(null);
-  });
-
-  function clearSearch() {
-    accountSearchQuery.set("");
-    searchEl?.focus();
-  }
+  onDestroy(() => {});
 </script>
 
 <header class="topbar" style="--wails-draggable: drag;">
@@ -81,37 +78,22 @@
     <div class="topbar__brand" aria-label="Smurfy">
       <img class="topbar__logo" src="/img/smurfy-logo.png" alt="Smurfy" width="26" height="26" draggable="false" />
       <span class="topbar__title">Smurfy</span>
+      {#if appVersion}
+        <button
+          type="button"
+          class="topbar__ver"
+          style="--wails-draggable: no-drag;"
+          title={$t("Settings_Tab_About")}
+          aria-label={`${$t("Settings_Tab_About")} ${appVersion}`}
+          on:click={() => openSettingsDrawer("about")}
+        >
+          {appVersion}
+        </button>
+      {/if}
     </div>
   </div>
 
-  <div class="topbar__search" style="--wails-draggable: no-drag;">
-    <svg class="topbar__search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" />
-      <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
-    </svg>
-    <input
-      bind:this={searchEl}
-      class="topbar__search-input"
-      type="search"
-      bind:value={$accountSearchQuery}
-      placeholder={$t("Search_Placeholder")}
-      aria-label={$t("Search_Placeholder")}
-    />
-    {#if $accountSearchQuery}
-      <button
-        type="button"
-        class="topbar__search-clear"
-        aria-label={$t("Button_ClearFilters")}
-        on:click={clearSearch}
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-          <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
-        </svg>
-      </button>
-    {:else}
-      <kbd class="topbar__kbd" aria-hidden="true">Ctrl K</kbd>
-    {/if}
-  </div>
+  <div class="topbar__spacer"></div>
 
   <div class="topbar__right" style="--wails-draggable: no-drag;">
     <button
@@ -272,6 +254,29 @@
     font-weight: 700;
     letter-spacing: 0.02em;
     color: var(--text-primary);
+  }
+
+  .topbar__ver {
+    height: 20px;
+    padding: 0 7px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-elevated);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+
+    &:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--text-primary);
+    }
   }
 
   .floating-status {

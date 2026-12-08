@@ -23,7 +23,7 @@
         "%LocalAppData%\\Riot Games\\Riot Client\\Data\\Sessions\\": "Sessions",
         "%LocalAppData%\\Riot Games\\Riot Client\\Data\\RiotGamesPrivateSettings.yaml": "RiotGamesPrivateSettings.yaml",
         "%LocalAppData%\\Riot Games\\Riot Client\\Config\\RiotClientSettings.yaml": "RiotClientSettings.yaml",
-        "%LocalAppData%\\Riot Games\\Riot Client\\TcNoAccSwitcher-ID.instance": "TcNoAccSwitcher-ID.instance"
+        "%LocalAppData%\\Riot Games\\Riot Client\\Smurfy-ID.instance": "Smurfy-ID.instance"
       },
       "ExitBeforeSave": true,
       "Extras": {
@@ -31,7 +31,7 @@
         "ShortcutIgnore": ["Riot Client"],
         "ShortcutIncludeMainExe": false
       },
-      "UniqueIdFile": "%LocalAppData%\\Riot Games\\Riot Client\\TcNoAccSwitcher-ID.instance",
+      "UniqueIdFile": "%LocalAppData%\\Riot Games\\Riot Client\\Smurfy-ID.instance",
       "UniqueIdMethod": "CREATE_ID_FILE"
     }
   },

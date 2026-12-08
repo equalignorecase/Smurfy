@@ -82,8 +82,8 @@
     {#each $toastStore as t (t.id)}
       <div
         class="toast {typeClass(t.type)}"
-        in:fly={{ y: -14, duration: 240, opacity: 0, easing: cubicOut }}
-        out:fly={{ y: -10, duration: 200, opacity: 0, easing: cubicOut }}
+        in:fly={{ y: 14, duration: 220, opacity: 0, easing: cubicOut }}
+        out:fly={{ y: 10, duration: 180, opacity: 0, easing: cubicOut }}
         role="status"
       >
         {#if t.count > 1}
